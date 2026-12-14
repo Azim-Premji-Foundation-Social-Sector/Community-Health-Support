@@ -294,13 +294,25 @@ def get_setup():
 
     my_work_on = set(my_work_programmes())
     _check_admin()
-    from chw.programmes import PROGRAMMES, form_field, has_form_ticks
+    from chw.programmes import CORE_FORMS, PROGRAMMES, core_field, core_ticked, form_field, has_form_ticks
 
     settings = frappe.get_single("App Setting")
     hidden = _parse(settings.hidden_form_fields)
     programmes = []
     for key, p in PROGRAMMES.items():
-        forms = []
+        # Household profile and Family members first: shared by every
+        # programme, so their questions aren't set up per programme.
+        forms = [
+            {
+                "doctype": doctype,
+                "label": _(doctype),
+                "field": core_field(key, doctype),
+                "on": core_ticked(settings, key, doctype),
+                "shared": True,
+            }
+            for doctype in CORE_FORMS
+            if settings.meta.has_field(core_field(key, doctype))
+        ]
         for doctype in p["doctypes"]:
             if not frappe.db.exists("DocType", doctype):
                 continue

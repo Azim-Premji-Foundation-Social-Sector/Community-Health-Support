@@ -37,6 +37,8 @@ PARENT_SCOPE = {
     "Clinical Evaluation": ("main_screening_form", "Main Screening Form"),
 }
 HEALTH_WORKER_FIELDS = ("health_worker_name", "assigned_health_worker")
+# A doctype whose village is in another field than "village".
+VILLAGE_FIELDS = {"Socio-Demographic and Identification Form": "name_of_villagephc"}
 
 # What the people list shows for each doctype (fields that exist only).
 DISPLAY_FIELDS = {
@@ -51,6 +53,13 @@ DISPLAY_FIELDS = {
     "Palliative Care Initial Assessment Form": {"title": "name1"},
     "Palliative care followup": {"title": "name1"},
     "Mental Health": {"title": "patient_name"},
+    "Socio-Demographic and Identification Form": {
+        "title": "name_of_the_patient", "age": "patient_age", "gender": "patient_sex", "village": "name_of_villagephc",
+    },
+    "Common Mental Disorder": {"title": "patient_name", "gender": "sex"},
+    "Severe Mental Disorder": {"title": "name_of_the_patient", "age": "patient_age", "gender": "patient_sex"},
+    "Alcohol Use Disorder": {"title": "patient_name", "gender": "sex"},
+    "Opioids Use Disorder": {"title": "name_of_the_patient", "age": "patient_age", "gender": "patient_sex"},
     "NCD": {"title": "first_name"},
     "Main Screening Form": {"title": "name1"},
     "Clinical Evaluation": {"title": "patient_name"},
@@ -92,9 +101,10 @@ class Ctx:
             filters.append([parent[0], "in", self.scope(parent[1]) or [""]])
         else:
             fm_link = next((df.fieldname for df in meta.fields if df.fieldtype == "Link" and df.options == "Family members"), None)
+            village_field = VILLAGE_FIELDS.get(doctype, "village")
             if self.village:
-                if meta.has_field("village"):
-                    filters.append(["village", "=", self.village])
+                if meta.has_field(village_field):
+                    filters.append([village_field, "=", self.village])
                 elif fm_link:
                     filters.append([fm_link, "in", self._members(village=self.village) or [""]])
             if self.health_worker:
@@ -291,6 +301,49 @@ def mental_high_risk(ctx):
     }
 
 
+# Parivartan: the Socio-Demographic and Identification Form registers the
+# patient; its CMD / SMD / AUD / OUD ticks say which conditions they were
+# screened for, and each has its own assessment form.
+MH_REGISTER = "Socio-Demographic and Identification Form"
+MH_CONDITIONS = [
+    ("cmd", _("Common mental disorder"), MID),
+    ("smd", _("Severe mental disorder"), BAD),
+    ("aud", _("Alcohol use disorder"), WAIT),
+    ("oud", _("Opioid use disorder"), GREY),
+]
+
+
+def mh_by_condition(ctx):
+    """Registered patients by the conditions ticked for them. A patient with
+    two conditions is in both slices ({patient::condition: condition}), as
+    in members_in_programmes."""
+    mapping = {}
+    ticked = set()
+    for key, _label, _tone in MH_CONDITIONS:
+        for name, flag in ctx.values(MH_REGISTER, key).items():
+            if cint(flag):
+                mapping[f"{name}::{key}"] = key
+                ticked.add(name)
+    for name in ctx.scope(MH_REGISTER):
+        if name not in ticked:
+            mapping[name] = ""
+    segs = list(MH_CONDITIONS)
+    if "" in mapping.values():
+        segs.append(("", _("None ticked"), NONE))
+    return {"doctype": MH_REGISTER, "map": mapping, "segments": segs, "composite": True}
+
+
+def mh_by_age(ctx):
+    mapping = {}
+    for name, age in ctx.values(MH_REGISTER, "patient_age").items():
+        a = _age(age) or None  # an empty Int is saved as 0
+        mapping[name] = "" if a is None else "u18" if a < 18 else "18_29" if a < 30 else "30_44" if a < 45 else "45_59" if a < 60 else "60p"
+    segs = [("u18", _("Under 18"), MID), ("18_29", "18–29", GOOD), ("30_44", "30–44", GREY), ("45_59", "45–59", WAIT), ("60p", _("60 and over"), BAD)]
+    if "" in mapping.values():
+        segs.append(("", _("Age not recorded"), NONE))
+    return {"doctype": MH_REGISTER, "map": mapping, "segments": segs}
+
+
 # ---- Cancer -------------------------------------------------------------
 
 
@@ -403,7 +456,17 @@ METRICS = {
     "pal.mobility": ("split", field_split("Palliative Care Initial Assessment Form", "mobility_status_ch", [])),
     "pal.referred_by": ("split", field_split("Palliative Care Initial Assessment Form", "referred_by", [])),
     "pal.support": ("split", field_split("Palliative Care Initial Assessment Form", "support_status", [])),
-    # Mental health
+    # Mental health - Parivartan
+    "mh.registered": ("count", count(MH_REGISTER)),
+    "mh.cmd": ("count", count("Common Mental Disorder")),
+    "mh.smd": ("count", count("Severe Mental Disorder")),
+    "mh.aud": ("count", count("Alcohol Use Disorder")),
+    "mh.oud": ("count", count("Opioids Use Disorder")),
+    "mh.condition": ("split", mh_by_condition),
+    "mh.sex": ("split", field_split(MH_REGISTER, "patient_sex", [("Female", _("Women"), BAD), ("Male", _("Men"), MID), ("Others", _("Others"), GREY)])),
+    "mh.age": ("split", mh_by_age),
+    "mh.reg_status": ("split", field_split(MH_REGISTER, "status", [("Active", _("Active"), GOOD), ("Inactive", _("Inactive"), GREY)])),
+    # Mental health - the older Mental Health form
     "mh.patients": ("count", count("Mental Health")),
     "mh.active": ("count", count("Mental Health", {"status": "Active"})),
     "mh.stable": ("count", count("Mental Health", {"status": "Stable"})),
@@ -496,8 +559,14 @@ SECTIONS = [
         ],
     },
     {
-        "key": "mental_health", "programme": "mental_health", "title": _("Mental health"), "subtitle": _("Registered patients and their follow-up"),
+        "key": "mental_health", "programme": "mental_health", "title": _("Mental health"), "subtitle": _("Registered patients and their assessments"),
+        # Each line shows only while its form is in use (see _has_doctype).
         "kpis": [
+            ("mh.registered", _("Patients registered"), _("Socio-demographic form")),
+            ("mh.cmd", _("Common mental disorder"), _("CMD assessments")),
+            ("mh.smd", _("Severe mental disorder"), _("SMD assessments")),
+            ("mh.aud", _("Alcohol use disorder"), _("AUD assessments")),
+            ("mh.oud", _("Opioid use disorder"), _("OUD assessments")),
             ("mh.patients", _("Patients registered"), _("Mental Health register")),
             ("mh.active", _("Active"), _("Under regular follow-up")),
             ("mh.stable", _("Stable"), _("Doing well")),
@@ -505,6 +574,10 @@ SECTIONS = [
             ("mh.high_risk", _("High risk"), _("Self-harm, suicide or violence")),
         ],
         "donuts": [
+            ("mh.condition", _("Patients by condition"), _("Ticked at registration; a patient can have more than one"), _("patients")),
+            ("mh.sex", _("Patients by sex"), _("Socio-demographic form"), _("patients")),
+            ("mh.age", _("Patients by age"), _("Socio-demographic form"), _("patients")),
+            ("mh.reg_status", _("Registration status"), _("Socio-demographic form"), _("patients")),
             ("mh.status", _("Patient status"), _("Latest status"), _("patients")),
             ("mh.risk", _("Risk"), _("Latest assessment"), _("patients")),
         ],
@@ -645,9 +718,15 @@ def _display_rows(doctype, names, labels):
     if not names:
         return []
     meta = frappe.get_meta(doctype)
-    title_field = DISPLAY_FIELDS.get(doctype, {}).get("title")
+    display = DISPLAY_FIELDS.get(doctype, {})
     hw_field = next((f for f in HEALTH_WORKER_FIELDS if meta.has_field(f)), None)
-    wanted = {"title": title_field, "age": "age", "gender": "gender", "village": "village", "health_worker": hw_field}
+    wanted = {
+        "title": display.get("title"),
+        "age": display.get("age", "age"),
+        "gender": display.get("gender", "gender"),
+        "village": display.get("village", "village"),
+        "health_worker": hw_field,
+    }
     fields = ["name"] + [f for f in wanted.values() if f and meta.has_field(f)]
     by_name = {r.name: r for r in frappe.get_all(doctype, filters={"name": ["in", names]}, fields=fields, limit_page_length=0)}
     rows = []

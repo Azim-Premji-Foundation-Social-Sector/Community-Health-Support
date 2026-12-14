@@ -186,6 +186,11 @@
                     :data-fieldname="item.key"
                     v-html="item.html"
                   />
+                  <div v-else-if="item.kind === 'button'" class="mb-5" :data-fieldname="item.key">
+                    <Button variant="subtle" :loading="buttonBusy === item.key" :disabled="!!buttonBusy || saving" @click="onButton(item.key)">
+                      {{ t(item.label) }}
+                    </Button>
+                  </div>
                   <fieldset v-else-if="item.kind === 'table'" :disabled="isLocked" class="mb-5 min-w-0" :data-fieldname="item.key">
                     <ChildTable
                       :field="item.field"
@@ -235,7 +240,7 @@
 import { computed, nextTick, reactive, ref, watch, watchEffect } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import { onKeyStroke, useEventListener } from '@vueuse/core'
-import { useDoc, useNewDoc, call, Dialog, ErrorMessage, toast } from 'frappe-ui'
+import { useDoc, useNewDoc, call, Button, Dialog, ErrorMessage, toast } from 'frappe-ui'
 import ToolbarMenu from '@/components/ToolbarMenu.vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import Skeleton from '@/components/Skeleton.vue'
@@ -394,6 +399,10 @@ const formSections = computed(() => {
       // Fixed text from the form's design (e.g. the Palliative consent
       // wording, English + Hindi) - Desk shows it as written.
       if (f.options && !f.hidden && visibleNames.value.has(f.fieldname)) add({ kind: 'html', key: f.fieldname, html: f.options })
+    } else if (f.fieldtype === 'Button') {
+      // Desk's button fields (e.g. the Socio-Demographic form's CMD / SMD /
+      // AUD / OUD) - drawn only when the form's hook says what they do.
+      if (hooks?.onButtonClick && !f.hidden && visibleNames.value.has(f.fieldname)) add({ kind: 'button', key: f.fieldname, label: f.label || f.fieldname })
     } else if (tableByName.has(f.fieldname)) {
       add({ kind: 'table', key: f.fieldname, field: tableByName.get(f.fieldname) })
     } else if (formByName.has(f.fieldname)) {
@@ -465,6 +474,23 @@ function markSaved() {
   savedVersion.value++
 }
 
+// Rows an async onLoad put into a table that was empty are part of the new
+// record's starting state, not an edit - opening the form and leaving it
+// untouched doesn't ask about unsaved changes. The table was empty, so
+// nothing the user typed is folded in.
+function adoptRowsFromOnLoad() {
+  if (!savedState) return
+  let changed = false
+  for (const f of tableFields.value) {
+    const rows = values[f.fieldname]
+    if (Array.isArray(rows) && rows.length && !(savedState[f.fieldname] || []).length) {
+      savedState[f.fieldname] = clone(rows)
+      changed = true
+    }
+  }
+  if (changed) savedVersion.value++
+}
+
 const isDirty = computed(() => {
   savedVersion.value // eslint-disable-line no-unused-expressions
   if (!savedState) return false
@@ -522,6 +548,21 @@ function hookCtx() {
     toast,
     meta: metaResource.data,
     getField: (fieldname) => metaResource.data?.fields.find((f) => f.fieldname === fieldname),
+  }
+}
+
+// A Button field clicked: the hook gets save() (resolves to the record's
+// name, or null if it could not be saved) and the router as well.
+const buttonBusy = ref(null)
+async function onButton(fieldname) {
+  if (!hooks?.onButtonClick || buttonBusy.value) return
+  buttonBusy.value = fieldname
+  try {
+    await hooks.onButtonClick(fieldname, values, { ...hookCtx(), isDirty: isDirty.value, save, router })
+  } catch (e) {
+    toast.error(e?.messages?.join(', ') || e?.message || String(e))
+  } finally {
+    buttonBusy.value = null
   }
 }
 
@@ -835,9 +876,12 @@ watch(
     initSnapshots()
     if (isNew && hooks?.onLoad) {
       applyingHookChange = true
-      hooks.onLoad(values, hookCtx())
+      const pending = hooks.onLoad(values, hookCtx())
       applyingHookChange = false
       initSnapshots()
+      // An async onLoad (e.g. question rows read from a child table's
+      // options) fills its tables after the starting state is taken.
+      if (pending?.then) pending.then(adoptRowsFromOnLoad, () => {})
     }
     applyCurrentHealthWorkerDefault()
     applyQueryPrefill()
@@ -1048,9 +1092,10 @@ async function showField(fieldname) {
 }
 
 async function save() {
-  if (isLocked.value) return
+  if (isLocked.value) return null
   saving.value = true
   saveError.value = null
+  let savedName = null
   try {
     const missing = await missingMandatory()
     if (missing.length) {
@@ -1069,6 +1114,7 @@ async function save() {
       if (!doc.name || String(doc.name).startsWith('new-')) delete doc.name
       const created = await call('frappe.client.insert', { doc })
       if (!created?.name) throw new Error(t('The record could not be created.'))
+      savedName = created.name
       if (created.__offline) toast.success(t('Saved on this phone. It will sync when you are online.'))
       else toast.success(t('Created {0}', [created.name]))
       // Saved - moving on to the new record's own page isn't "leaving edits".
@@ -1086,6 +1132,7 @@ async function save() {
       if (existingDoc.setValue.error || !result) {
         throw existingDoc.setValue.error || new Error(t('The record could not be saved.'))
       }
+      savedName = result.name || name
       // The saved doc - server-side fills included (a status, "Finished
       // on", an age) - is the new "saved" state. Copied in here, not left
       // to the load watcher: frappe-ui updates existingDoc.doc only after
@@ -1113,6 +1160,7 @@ async function save() {
   } finally {
     saving.value = false
   }
+  return savedName
 }
 
 // A record made offline gets its real ID when it syncs - move this form

@@ -11,7 +11,7 @@ from frappe.utils.file_manager import get_file_path
 from PIL import Image
 from frappe.utils import getdate, add_days, add_months, cint
 
-from chw.programmes import MASTERS_MODULE, is_doctype_disabled, my_work_enabled, my_work_work_order_keys
+from chw.programmes import CORE_FORMS, MASTERS_MODULE, core_forms_hidden_for_user, is_doctype_disabled, my_work_enabled, my_work_work_order_keys
 
 
 PRIVILEGED_ROLES = {'Administrator', 'System Manager', 'Program Coordinator'}
@@ -318,6 +318,9 @@ def get_app_modules():
         frappe.throw(_('Not permitted'), frappe.PermissionError)
 
     user_roles = set(frappe.get_roles())
+    # Household profile and Family members: hidden for a user whose
+    # programmes don't use them (see core_forms_hidden_for_user).
+    hidden = core_forms_hidden_for_user()
     names = frappe.get_all('App Module Setting', pluck='name', order_by='sort_order asc')
 
     modules = []
@@ -336,6 +339,7 @@ def get_app_modules():
             for item in (module_doc.doctypes or [])
             if item.doctype_name
             and not is_doctype_disabled(item.doctype_name)
+            and item.doctype_name not in hidden
             # A programme-only user (Cancer Worker, ...) sees just the forms
             # they can open, as Desk does - not the other programmes'.
             and frappe.has_permission(item.doctype_name, 'read')
@@ -383,7 +387,7 @@ def get_home_layout():
 
     {core: [item], programmes: [{key, title, icon, stages: [{title, items}]}],
      other: [{title, items}]} - item: {doctype_name, label, route}."""
-    from chw.programmes import CORE_FORMS, PROGRAMMES
+    from chw.programmes import PROGRAMMES
 
     items, other, extras = {}, [], {}
     for module in get_app_modules():

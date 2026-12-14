@@ -1,17 +1,22 @@
+import alcoholUseDisorder from './alcoholUseDisorder'
 import ancFollowUp from './ancFollowUp'
 import birthRegistration from './birthRegistration'
 import child6wTo1Year from './child6wTo1Year'
 import childGrowthMonitoring from './childGrowthMonitoring'
 import clinicalEvaluation from './clinicalEvaluation'
+import commonMentalDisorder from './commonMentalDisorder'
 import familyMembers from './familyMembers'
 import householdProfile from './householdProfile'
 import mainScreeningForm from './mainScreeningForm'
 import ncd from './ncd'
+import opioidsUseDisorder from './opioidsUseDisorder'
 import outreachClinic from './outreachClinic'
 import pnc from './pnc'
 import postpartum from './postpartum'
 import preconception from './preconception'
 import pregnancyRegistration from './pregnancyRegistration'
+import severeMentalDisorder from './severeMentalDisorder'
+import socioDemographicForm from './socioDemographicForm'
 
 // Registry mapping doctype name -> hook module. Each module re-implements
 // the doctype's Desk form script (frappe.ui.form.on(...)), which doesn't
@@ -35,6 +40,9 @@ import pregnancyRegistration from './pregnancyRegistration'
 //                                    Desk set_query -> { filters } / { query }
 //   rowClass(tableField, row, values) CSS class for a grid row (highlighting)
 //   fieldClass(fieldname, values)     CSS class for a field's wrapper
+//   onButtonClick(fieldname, values, ctx)
+//                                    a Button field clicked; ctx also has
+//                                    save() -> name | null, router, isDirty
 //   submitLabel, submittedLabel       (strings) a submittable form's Submit
 //                                    button and its locked badge, e.g.
 //                                    "Finish evaluation" / "Finished"
@@ -43,20 +51,25 @@ import pregnancyRegistration from './pregnancyRegistration'
 // { isNew, call, toast, meta, getField(fieldname) }. Hooks may be async;
 // values set after an await are picked up like any other change.
 const HOOKS = {
+  'Alcohol Use Disorder': alcoholUseDisorder,
   'ANC Follow-up': ancFollowUp,
   'Birth Registration': birthRegistration,
   'Child 6w to 1 Year Reg and Followup': child6wTo1Year,
   'Child Growth Monitoring': childGrowthMonitoring,
   'Clinical Evaluation': clinicalEvaluation,
+  'Common Mental Disorder': commonMentalDisorder,
   'Family members': familyMembers,
   'Household profile': householdProfile,
   'Main Screening Form': mainScreeningForm,
   NCD: ncd,
+  'Opioids Use Disorder': opioidsUseDisorder,
   'Outreach Clinic': outreachClinic,
   PNC: pnc,
   'Postpartum Reg and Followup': postpartum,
   'Preconception Reg and Followup': preconception,
   'Pregnancy Registration': pregnancyRegistration,
+  'Severe Mental Disorder': severeMentalDisorder,
+  'Socio-Demographic and Identification Form': socioDemographicForm,
 }
 
 export function getDoctypeHooks(doctype) {

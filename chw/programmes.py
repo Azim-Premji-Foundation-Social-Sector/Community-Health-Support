@@ -87,11 +87,35 @@ PROGRAMMES = {
 		"field": "enable_mental_health",
 		"label": "Mental Health",
 		"icon": "brain",
-		"doctypes": ["Mental Health"],
-		"sidebar": ["Mental Health"],
-		"number_cards": ["Mental Health Registrations"],
-		"shortcuts": ["Mental Health"],
-		"masters": ["Mental Health Symptom Master"],
+		# Mental Health, then the Parivartan forms: the Socio-Demographic and
+		# Identification Form registers the patient, and each disorder form
+		# (CMD, SMD, AUD, OUD) is opened from it.
+		"doctypes": [
+			"Mental Health",
+			"Socio-Demographic and Identification Form",
+			"Common Mental Disorder",
+			"Severe Mental Disorder",
+			"Alcohol Use Disorder",
+			"Opioids Use Disorder",
+		],
+		"sidebar": [
+			"Mental Health",
+			"Socio-Demographic and Identification Form",
+			"Common Mental Disorder",
+			"Severe Mental Disorder",
+			"Alcohol Use Disorder",
+			"Opioids Use Disorder",
+		],
+		"number_cards": [
+			"Mental Health Registrations",
+			"Socio Demographic Details",
+			"Common Mental Disorder",
+			"Severe Mental Disorder",
+			"Alcohol Used Disorder",
+			"Opioids Used Disorder",
+		],
+		"shortcuts": ["Mental Health", "Socio-Demographic and Identification Form"],
+		"masters": ["Mental Health Symptom Master", "PHC"],
 	},
 	"ncd": {
 		"module": "NCD Care",
@@ -207,6 +231,10 @@ FORM_REQUIRES = {
 	"Child 6w to 1 Year Reg and Followup": ["Birth Registration"],
 	"Palliative care followup": ["Palliative Care Initial Assessment Form"],
 	"Clinical Evaluation": ["Main Screening Form"],
+	"Common Mental Disorder": ["Socio-Demographic and Identification Form"],
+	"Severe Mental Disorder": ["Socio-Demographic and Identification Form"],
+	"Alcohol Use Disorder": ["Socio-Demographic and Identification Form"],
+	"Opioids Use Disorder": ["Socio-Demographic and Identification Form"],
 }
 
 CACHE_KEY = "chw_disabled_programme_doctypes"
@@ -300,9 +328,44 @@ def disabled_doctypes():
 				off.update(p["doctypes"])
 			elif has_form_ticks(p):
 				off.update(dt for dt in p["doctypes"] if not form_ticked(settings, dt))
+		off.update(core_forms_off(on, settings))
 		return off
 
 	return frappe.cache.get_value(CACHE_KEY, compute)
+
+
+# Household profile and Family members are shared by every programme. Each
+# programme has its own pair of App Setting switches for them, shown with its
+# forms on Programme setup (use_household_profile_<programme>, ...): a
+# programme whose forms don't work on a household (Mental Health's Parivartan
+# forms register the patient themselves) turns them off. A shared form is
+# hidden only while every switched-on programme has it off.
+def core_field(key, doctype):
+	return f"use_{frappe.scrub(doctype)}_{key}"
+
+
+def core_ticked(settings, key, doctype):
+	# Not set yet counts as on, so a site keeps them until someone says otherwise.
+	value = settings.get(core_field(key, doctype))
+	return value is None or bool(cint(value))
+
+
+def core_forms_off(keys, settings=None):
+	"""The shared forms none of the programmes `keys` uses. With no programme
+	at all they stay, as before."""
+	if not keys:
+		return set()
+	if settings is None:
+		settings = frappe.db.get_singles_dict("App Setting", cast=True)
+	return {dt for dt in CORE_FORMS if not any(core_ticked(settings, key, dt) for key in keys)}
+
+
+def core_forms_hidden_for_user():
+	"""The shared forms the current user doesn't get: those the site doesn't
+	use, and those none of the programmes they work in uses (a Mental Health
+	worker, on a site also running MCH, when Mental Health has them off)."""
+	off = disabled_doctypes()
+	return {dt for dt in CORE_FORMS if dt in off} | core_forms_off(programmes_for_user())
 
 
 def is_doctype_disabled(doctype):
@@ -318,6 +381,11 @@ def block_disabled_programme(doc, method=None):
 		return
 	if not is_doctype_disabled(doc.doctype):
 		return
+	if doc.doctype in CORE_FORMS:
+		frappe.throw(
+			_("{0} isn't used by the programmes on this site. Turn it on in Programme setup to add one.").format(_(doc.doctype)),
+			title=_("Form turned off"),
+		)
 	key, p = next((k, p) for k, p in PROGRAMMES.items() if doc.doctype in p["doctypes"])
 	if key in enabled_programmes():
 		frappe.throw(
@@ -340,7 +408,13 @@ def validate_programme_forms(doc):
 	programme left with no form ticked - that's what its switch is for."""
 	added = []
 	for key, p in PROGRAMMES.items():
-		if not has_form_ticks(p) or not doc.get(p["field"]):
+		if not doc.get(p["field"]):
+			continue
+		# A family member belongs to a household.
+		if core_ticked(doc, key, "Family members") and not core_ticked(doc, key, "Household profile"):
+			doc.set(core_field(key, "Household profile"), 1)
+			added.append(_("{0} (needed by {1})").format(_("Household profile"), _("Family members")))
+		if not has_form_ticks(p):
 			continue
 		changed = True
 		while changed:
@@ -501,7 +575,8 @@ def sync_masters_module(on):
 # permission for, so a Cancer Worker sees Household & Family plus Cancer.
 WORKSPACE = "CHW App"
 CORE_FORMS = ["Household profile", "Family members"]
-CORE_NUMBER_CARDS = ["Household Details", "Family Members"]
+# Number card -> the shared form it counts.
+CORE_NUMBER_CARDS = {"Household Details": "Household profile", "Family Members": "Family members"}
 COMMON_MASTERS = [
 	"Village",
 	"Sub Centre",
@@ -517,12 +592,14 @@ COMMON_MASTERS = [
 ]
 
 
-def workspace_content(keys):
+def workspace_content(keys, core_hidden=None):
 	"""The workspace page layout for the programmes `keys`: number cards only,
 	in groups, each under a heading - "Household & Family" (households and
 	family members, shared by every programme) and then one per programme.
 	Block ids are derived from what they show, so the same programmes always
-	give the same layout."""
+	give the same layout. The cards of the shared forms in `core_hidden`
+	(by default, those none of `keys` uses) are left out, and the "Household
+	& Family" heading when both are."""
 
 	def block(kind, name, **data):
 		return {"id": f"{kind}-{frappe.scrub(name)}"[:60], "type": kind, "data": data}
@@ -543,7 +620,10 @@ def workspace_content(keys):
 			as_list=True,
 		)
 	)
-	content = group("Household & Family", CORE_NUMBER_CARDS)
+	if core_hidden is None:
+		core_hidden = core_forms_off(keys)
+	core_cards = [n for n, dt in CORE_NUMBER_CARDS.items() if dt not in core_hidden]
+	content = group("Household & Family", core_cards) if core_cards else []
 	for key in keys:
 		cards = [n for n in PROGRAMMES[key]["number_cards"] if card_doctype.get(n) not in off]
 		if cards:
@@ -668,11 +748,15 @@ def adjust_desk_for_user(bootinfo):
 	The Common sidebar has a section per programme, and Desk drops the forms
 	a user can't open but keeps the Section Break above them - so an NCD Care
 	Worker on a site running MCH too would see an empty "MCH" heading. This
-	runs after Desk has built the user's sidebars, on chw's only."""
+	runs after Desk has built the user's sidebars, on chw's only. Household
+	profile and Family members go too for a user who doesn't use them (see
+	core_forms_hidden_for_user), and their heading with them."""
+	core_hidden = core_forms_hidden_for_user()
 	for entry in (bootinfo.get("module_sidebars") or {}).values():
 		if entry.get("module") != "Common":
 			continue
 		items = entry.get("items") or []
+		items = [item for item in items if item.get("link_to") not in core_hidden]
 		kept = []
 		for i, item in enumerate(items):
 			if item.get("type") == "Section Break":
@@ -689,7 +773,7 @@ def adjust_desk_for_user(bootinfo):
 
 	for page in (bootinfo.get("workspaces") or {}).get("pages") or []:
 		if page.get("name") == WORKSPACE and not page.get("is_layout_customized"):
-			page["content"] = json.dumps(workspace_content(programmes_for_user()), separators=(",", ":"))
+			page["content"] = json.dumps(workspace_content(programmes_for_user(), core_hidden), separators=(",", ":"))
 
 
 def apply_common_sections(settings=None):

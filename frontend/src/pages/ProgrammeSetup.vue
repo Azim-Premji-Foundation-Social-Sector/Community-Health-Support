@@ -76,7 +76,7 @@
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="truncate text-sm font-medium text-gray-900 dark:text-gray-100">{{ p.label }}</span>
               <span class="text-xs text-gray-500 dark:text-gray-400">
-                {{ isOn(p.field) ? t('{0} of {1} forms in use', [p.forms.filter((f) => formOn(f)).length, p.forms.length]) : t('Not in use') }}
+                {{ isOn(p.field) ? t('{0} of {1} forms in use', [ownForms(p).filter((f) => formOn(f)).length, ownForms(p).length]) : t('Not in use') }}
               </span>
             </span>
             <span
@@ -131,7 +131,7 @@
                   <h2 class="text-[15px] font-semibold text-gray-900 dark:text-gray-100">{{ t('Forms') }}</h2>
                   <p class="text-[13px] text-gray-500 dark:text-gray-400">{{ t('Choose the forms this organisation uses, then configure their questions.') }}</p>
                 </div>
-                <span class="text-[13px] text-gray-500 dark:text-gray-400">{{ t('{0} of {1} in use', [prog.forms.filter((f) => formOn(f)).length, prog.forms.length]) }}</span>
+                <span class="text-[13px] text-gray-500 dark:text-gray-400">{{ t('{0} of {1} in use', [ownForms(prog).filter((f) => formOn(f)).length, ownForms(prog).length]) }}</span>
               </div>
               <p v-if="!isOn(prog.field)" class="px-5 py-10 text-center text-sm text-gray-500 dark:text-gray-400">
                 {{ t('This programme is disabled. Enable it to choose its forms.') }}
@@ -149,7 +149,12 @@
                   <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
                     <tr v-for="f in prog.forms" :key="f.doctype" class="hover:bg-gray-50/70 dark:hover:bg-gray-800/40">
                       <td class="px-5 py-3.5 font-medium text-gray-900 dark:text-gray-100">{{ f.label }}</td>
-                      <td class="px-3 py-3.5">
+                      <!-- Household profile and Family members: shared by every
+                      programme, so no question counts or setup here. -->
+                      <td v-if="f.shared" class="px-3 py-3.5 text-[13px] text-gray-500 dark:text-gray-400">
+                        {{ t('Shared with every programme') }}
+                      </td>
+                      <td v-else class="px-3 py-3.5">
                         <div class="flex max-w-[13rem] flex-col gap-1.5">
                           <span class="text-[13px] text-gray-600 dark:text-gray-300">
                             {{ formOn(f) ? t('{0} of {1} shown', [counts(f).shown, counts(f).total]) : t('Not in use') }}
@@ -165,6 +170,7 @@
                       </td>
                       <td class="px-5 py-2.5 text-right">
                         <button
+                          v-if="!f.shared"
                           type="button"
                           class="h-9 rounded-lg px-3.5 text-[13px] font-medium ring-1 transition disabled:cursor-not-allowed"
                           :class="formOn(f) ? 'bg-white text-forest-700 ring-forest-700 hover:bg-forest-50 dark:bg-gray-900 dark:text-forest-300 dark:ring-forest-500' : 'bg-gray-50 text-gray-400 ring-gray-200 dark:bg-gray-800 dark:ring-gray-700'"
@@ -422,6 +428,8 @@ watch(isPrivileged, (yes) => yes && !programmes.value.length && load(), { immedi
 
 const isOn = (field) => !!draft.switches[field]
 const formOn = (f) => !f.field || isOn(f.field)
+// The programme's own forms, without the shared Household profile and Family members rows.
+const ownForms = (p) => p.forms.filter((f) => !f.shared)
 function flip(field) {
   draft.switches[field] = !draft.switches[field]
 }
@@ -477,9 +485,9 @@ const selectedForm = ref('')
 const EMPTY_PROG = { key: '', label: '', field: '', forms: [] }
 const EMPTY_FORM = { doctype: '', label: '', field: null, total: 0, shown: 0 }
 const prog = computed(() => programmes.value.find((p) => p.key === selectedProg.value) || programmes.value[0] || EMPTY_PROG)
-const form = computed(() => prog.value.forms.find((f) => f.doctype === selectedForm.value) || prog.value.forms[0] || EMPTY_FORM)
+const form = computed(() => ownForms(prog.value).find((f) => f.doctype === selectedForm.value) || ownForms(prog.value)[0] || EMPTY_FORM)
 const programmesOn = computed(() => programmes.value.filter((p) => isOn(p.field)).length)
-const formsInUse = computed(() => programmes.value.reduce((n, p) => n + (isOn(p.field) ? p.forms.filter((f) => formOn(f)).length : 0), 0))
+const formsInUse = computed(() => programmes.value.reduce((n, p) => n + (isOn(p.field) ? ownForms(p).filter((f) => formOn(f)).length : 0), 0))
 const hiddenTotal = computed(() => Object.values(draft.hidden).reduce((n, names) => n + (names?.length || 0), 0))
 
 // ---- Questions of the open form ----
@@ -512,7 +520,7 @@ function openForm(f) {
 function toggleForm(f) {
   const turningOn = !formOn(f)
   flip(f.field)
-  if (turningOn) openForm(f)
+  if (turningOn && !f.shared) openForm(f)
 }
 
 const sectionsFor = (doctype) => sectionsCache[doctype]

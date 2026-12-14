@@ -1,0 +1,585 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "autoname": "format:JMSP-3-{###}",
+ "creation": "2026-12-14 13:26:36.817013",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "basic_tab",
+  "name_of_ashachwifproject_staff",
+  "type_of_personnel",
+  "status",
+  "name_of_villagephc",
+  "column_break_ivka",
+  "name_of_phc",
+  "site",
+  "place_of_interview",
+  "if_others_specify",
+  "patient_detail_section",
+  "name_of_the_patient",
+  "patient_date_of_birth",
+  "patient_age",
+  "patient_sex",
+  "marital_status",
+  "no_of_children_if_applicable",
+  "family_structure",
+  "family_others",
+  "religion",
+  "specify_religion",
+  "column_break_qepo",
+  "category",
+  "other_for",
+  "highest_education_level__completed",
+  "current_employment_status",
+  "if_any_other_specify",
+  "ses_consider_family_ses",
+  "bpl_card_of_any_member",
+  "any_health_insurance",
+  "specify_health",
+  "bank_or_post_office_account",
+  "address_section",
+  "pincode",
+  "district",
+  "state",
+  "column_break_rnqq",
+  "phone_number_one",
+  "phone_number_two",
+  "email_id",
+  "caregiver_detail_section",
+  "name_of_caregiver",
+  "relationship_with_patient",
+  "others_relationship",
+  "date_of_birth",
+  "age",
+  "sex",
+  "column_break_spen",
+  "highest_education_level_completed",
+  "employment",
+  "if_any_other_mention",
+  "primary_information_provided_by",
+  "working_with",
+  "reason_caregiver",
+  "pre_screening_questions_for_mental_health_condition_tab",
+  "pre_screening",
+  "feeling_excessively",
+  "disturbance_in_sleep",
+  "alcohol",
+  "loss_of_reality",
+  "temporary",
+  "remebering",
+  "h5provisional_diagnosis",
+  "cmd",
+  "smd",
+  "aud",
+  "oud",
+  "diagnosis",
+  "cmd_button",
+  "smd_button",
+  "aud_button",
+  "oud_button"
+ ],
+ "fields": [
+  {
+   "fieldname": "basic_tab",
+   "fieldtype": "Tab Break",
+   "label": "Basic"
+  },
+  {
+   "fieldname": "name_of_ashachwifproject_staff",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Name of ASHA/CHW/IF/Project Staff",
+   "reqd": 1
+  },
+  {
+   "fieldname": "type_of_personnel",
+   "fieldtype": "Select",
+   "label": "Type of Personnel",
+   "options": "\nASHA\nCHW\nIntervention Facilitator\nProject Co-ordinator\nPsychiatrist\nResearch Team\nOther"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Active\nInactive"
+  },
+  {
+   "fieldname": "name_of_villagephc",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Name of Village",
+   "options": "Village"
+  },
+  {
+   "fieldname": "column_break_ivka",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "name_of_phc",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Name of PHC",
+   "options": "PHC",
+   "read_only": 1
+  },
+  {
+   "fieldname": "site",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Site",
+   "options": "Site",
+   "read_only": 1
+  },
+  {
+   "fieldname": "place_of_interview",
+   "fieldtype": "Select",
+   "label": "Place of Interview",
+   "options": "\nHouse\nClinic/Hospital\nCamp\nOthers",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval: doc.place_of_interview == \"Others\"\n",
+   "fieldname": "if_others_specify",
+   "fieldtype": "Data",
+   "label": "If others specify",
+   "mandatory_depends_on": "eval: doc.place_of_interview == \"Others\"\n"
+  },
+  {
+   "fieldname": "patient_detail_section",
+   "fieldtype": "Section Break",
+   "label": "Patient Detail"
+  },
+  {
+   "fieldname": "name_of_the_patient",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Patient Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "patient_date_of_birth",
+   "fieldtype": "Date",
+   "label": "Patient Date of Birth"
+  },
+  {
+   "fieldname": "patient_age",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Patient Age",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "patient_sex",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Patient Sex",
+   "options": "\nMale\nFemale\nOthers"
+  },
+  {
+   "fieldname": "marital_status",
+   "fieldtype": "Select",
+   "label": "Marital Status",
+   "options": "\nSingle\nMarried\nDivorced\nSeparated\nWidow/(er)\nLive-in relationship\nDon\u2019t know"
+  },
+  {
+   "fieldname": "no_of_children_if_applicable",
+   "fieldtype": "Data",
+   "label": "No of children (if applicable) "
+  },
+  {
+   "fieldname": "family_structure",
+   "fieldtype": "Select",
+   "label": "Family structure ",
+   "options": "\nNuclear\nExtended\nJoint\nOther (Specify):"
+  },
+  {
+   "depends_on": "eval: doc.family_structure == \"Other (Specify):\"\n",
+   "fieldname": "family_others",
+   "fieldtype": "Data",
+   "label": "If Others Specify"
+  },
+  {
+   "fieldname": "religion",
+   "fieldtype": "Select",
+   "label": "Religion ",
+   "options": "\nHindu\nMuslim\nChristian\nOthers\nDon\u2019t know"
+  },
+  {
+   "depends_on": "eval: doc.religion == \"Others\"\n",
+   "fieldname": "specify_religion",
+   "fieldtype": "Data",
+   "label": "If Others Specify"
+  },
+  {
+   "fieldname": "column_break_qepo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "label": " Caste",
+   "options": "\nSC\nST\nOBC\nGeneral/Open\nDon\u2019t know\nOthers, specify below",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval: doc.category == \"Others, specify below\"\n",
+   "fieldname": "other_for",
+   "fieldtype": "Data",
+   "label": "If Others Specify",
+   "mandatory_depends_on": "eval: doc.category == \"Others, specify below\"\n"
+  },
+  {
+   "fieldname": "highest_education_level__completed",
+   "fieldtype": "Select",
+   "label": "Highest education level  (COMPLETED) ",
+   "options": "\nPrimary school (1-4th Std)\nSecondary school (5-7th Std)\nHigh school (8-10th Std)\nHigher secondary (11-12th Std)\nGraduation & above\nNo formal education"
+  },
+  {
+   "fieldname": "current_employment_status",
+   "fieldtype": "Select",
+   "label": "Current employment status",
+   "options": "\nNot employed\nIn paid employment (skilled job)\nIn paid employment- (unskilled daily wages or regular)\nSelf-employed\nHousewife\nStudent\nRetired from paid employment\nAny other/ (specify)"
+  },
+  {
+   "depends_on": "eval:doc.current_employment_status == \"Any other/ (specify)\" || doc.current_employment_status == \"Self-employed\"",
+   "fieldname": "if_any_other_specify",
+   "fieldtype": "Data",
+   "label": "If Any Other Specify",
+   "mandatory_depends_on": "eval: doc.current_employment_status == \"Any other/ (specify)\"\neval: doc.current_employment_status == \"Self-employed\""
+  },
+  {
+   "fieldname": "ses_consider_family_ses",
+   "fieldtype": "Select",
+   "label": "SES (Consider Family SES) ",
+   "options": "\nBPL\nAPL\nDon\u2019t know"
+  },
+  {
+   "fieldname": "bpl_card_of_any_member",
+   "fieldtype": "Select",
+   "label": "BPL card of any member ",
+   "options": "\nYes\nNo\nDon\u2019t know"
+  },
+  {
+   "fieldname": "any_health_insurance",
+   "fieldtype": "Select",
+   "label": "Any Health Insurance",
+   "options": "\nNo insurance\nESIC\nCGHS\nAyushman Bharat\nOther health insurance through employer\nMedical reimbursement\nPrivately purchased commercial insurance\nOther (Specify)",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval: doc.any_health_insurance == \"Other (Specify)\"",
+   "fieldname": "specify_health",
+   "fieldtype": "Data",
+   "label": "If Any other Specify",
+   "mandatory_depends_on": "eval: doc.any_health_insurance == \"Other (Specify)\""
+  },
+  {
+   "fieldname": "bank_or_post_office_account",
+   "fieldtype": "Select",
+   "label": "Bank or Post office account ",
+   "options": "\nBank\nDon\u2019t have\nPost office account",
+   "reqd": 1
+  },
+  {
+   "fieldname": "address_section",
+   "fieldtype": "Section Break",
+   "label": "Address"
+  },
+  {
+   "fieldname": "pincode",
+   "fieldtype": "Data",
+   "label": "Pincode",
+   "reqd": 1
+  },
+  {
+   "fieldname": "district",
+   "fieldtype": "Data",
+   "label": "District/Town"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Data",
+   "label": "State (assign automatically using pincode)"
+  },
+  {
+   "fieldname": "column_break_rnqq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "phone_number_one",
+   "fieldtype": "Data",
+   "label": "Phone number One"
+  },
+  {
+   "fieldname": "phone_number_two",
+   "fieldtype": "Data",
+   "label": "Phone number Two"
+  },
+  {
+   "fieldname": "email_id",
+   "fieldtype": "Data",
+   "label": "Email id "
+  },
+  {
+   "fieldname": "caregiver_detail_section",
+   "fieldtype": "Section Break",
+   "label": "Caregiver Detail"
+  },
+  {
+   "fieldname": "name_of_caregiver",
+   "fieldtype": "Data",
+   "label": "Name of Caregiver",
+   "reqd": 1
+  },
+  {
+   "fieldname": "relationship_with_patient",
+   "fieldtype": "Select",
+   "label": "Relationship with Patient",
+   "options": "\nFather\nMother\nHusband\nWife\nSon\nDaughter\nBrother\nSister\nRelative\nFriend\nNeighbor\nOther",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval: doc.relationship_with_patient == \"Other\"",
+   "fieldname": "others_relationship",
+   "fieldtype": "Data",
+   "label": "If others Specify",
+   "mandatory_depends_on": "eval: doc.relationship_with_patient == \"Other\""
+  },
+  {
+   "fieldname": "date_of_birth",
+   "fieldtype": "Date",
+   "label": "Caregiver Date of Birth"
+  },
+  {
+   "fieldname": "age",
+   "fieldtype": "Int",
+   "label": "Age"
+  },
+  {
+   "fieldname": "sex",
+   "fieldtype": "Select",
+   "label": "Sex",
+   "options": "\nMale\nFemale\nOthers"
+  },
+  {
+   "fieldname": "column_break_spen",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "highest_education_level_completed",
+   "fieldtype": "Select",
+   "label": "Highest education level (COMPLETED)",
+   "options": "\nPrimary school (1-4th Std)\nSecondary school (5-7th Std)\nHigh school (8-10th Std)\nHigher secondary (11-12th Std)\nGraduation & above\nNo formal education"
+  },
+  {
+   "fieldname": "employment",
+   "fieldtype": "Select",
+   "label": "Current employment status",
+   "options": "\nNot employed\nIn paid employment (skilled job)\nIn paid employment- (unskilled daily wages or regular)\nSelf-employed\nHousewife\nStudent\nRetired from paid employment\nAny other/ (specify)"
+  },
+  {
+   "depends_on": "eval: doc.employment == \"Any other/ (specify)\"",
+   "fieldname": "if_any_other_mention",
+   "fieldtype": "Data",
+   "label": "If Any other mention ",
+   "mandatory_depends_on": "eval: doc.employment == \"Any other/ (specify)\""
+  },
+  {
+   "fieldname": "primary_information_provided_by",
+   "fieldtype": "Select",
+   "label": "Primary information provided by",
+   "options": "\nPatient\nCaregiver",
+   "reqd": 1
+  },
+  {
+   "fieldname": "working_with",
+   "fieldtype": "Select",
+   "label": "Working with",
+   "options": "\nPatient\nCaregiver",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval: doc.working_with == \"Caregiver\"",
+   "fieldname": "reason_caregiver",
+   "fieldtype": "Data",
+   "label": "If Caregiver, mention the reason for working with caregiver"
+  },
+  {
+   "fieldname": "pre_screening_questions_for_mental_health_condition_tab",
+   "fieldtype": "Tab Break",
+   "label": "Pre screening"
+  },
+  {
+   "fieldname": "pre_screening",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "feeling_excessively",
+   "fieldtype": "Select",
+   "label": "Have you/anyone in your family been feeling excessively sad hopeless worried anxious or nervous?",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "disturbance_in_sleep",
+   "fieldtype": "Select",
+   "label": "Experiencing headaches, body aches, disturbance in sleep and appetite without identifiable reason?",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "alcohol",
+   "fieldtype": "Select",
+   "label": "Consume tobacco, alcohol or drugs that interferes with one\u2019s daily work and responsibilities?",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "loss_of_reality",
+   "fieldtype": "Select",
+   "label": "Have firm beliefs that are not real or have a recent change in behaviour e.g talking to self, poor selfcare?",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "temporary",
+   "fieldtype": "Select",
+   "label": "Have fits or have experienced temporary loss of consciousness?",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "remebering",
+   "fieldtype": "Select",
+   "label": "Have memory problems, like forgetting names, your home address, or needing help with daily activities?",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "h5provisional_diagnosis",
+   "fieldtype": "Heading",
+   "label": "<h5>Provisional Diagnosis</h5>"
+  },
+  {
+   "default": "0",
+   "fieldname": "cmd",
+   "fieldtype": "Check",
+   "label": "CMD"
+  },
+  {
+   "default": "0",
+   "fieldname": "smd",
+   "fieldtype": "Check",
+   "label": "SMD"
+  },
+  {
+   "default": "0",
+   "fieldname": "aud",
+   "fieldtype": "Check",
+   "label": "AUD"
+  },
+  {
+   "default": "0",
+   "fieldname": "oud",
+   "fieldtype": "Check",
+   "label": "OUD"
+  },
+  {
+   "fieldname": "diagnosis",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Diagnosis",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.cmd && !doc.smd && !doc.aud",
+   "fieldname": "cmd_button",
+   "fieldtype": "Button",
+   "label": "CMD"
+  },
+  {
+   "depends_on": "eval:doc.smd",
+   "fieldname": "smd_button",
+   "fieldtype": "Button",
+   "label": "SMD"
+  },
+  {
+   "depends_on": "eval:doc.aud && !doc.smd",
+   "fieldname": "aud_button",
+   "fieldtype": "Button",
+   "label": "AUD"
+  },
+  {
+   "depends_on": "eval:doc.oud && !doc.smd && !doc.aud && !doc.cmd",
+   "fieldname": "oud_button",
+   "fieldtype": "Button",
+   "label": "OUD"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-14 15:08:01.958248",
+ "modified_by": "Administrator",
+ "module": "Mental Health Care",
+ "name": "Socio-Demographic and Identification Form",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CHW Health Worker",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Mental Health Care Worker",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "track_seen": 1,
+ "track_views": 1
+}

@@ -143,12 +143,42 @@
     "icon": null,
     "label": "Mental Health",
     "route": null
+   },
+   {
+    "doctype_name": "Socio-Demographic and Identification Form",
+    "icon": null,
+    "label": "Socio-Demographic and Identification Form",
+    "route": null
+   },
+   {
+    "doctype_name": "Common Mental Disorder",
+    "icon": null,
+    "label": "Common Mental Disorder",
+    "route": null
+   },
+   {
+    "doctype_name": "Severe Mental Disorder",
+    "icon": null,
+    "label": "Severe Mental Disorder",
+    "route": null
+   },
+   {
+    "doctype_name": "Alcohol Use Disorder",
+    "icon": null,
+    "label": "Alcohol Use Disorder",
+    "route": null
+   },
+   {
+    "doctype_name": "Opioids Use Disorder",
+    "icon": null,
+    "label": "Opioids Use Disorder",
+    "route": null
    }
   ],
   "enabled": 0,
   "icon": "brain",
   "label": "Mental Health",
-  "modified": "2026-11-12 14:42:09.024167",
+  "modified": "2026-12-14 14:00:00.000000",
   "module_name": "Mental Health",
   "name": "Mental Health",
   "restrict_by_role": 0,

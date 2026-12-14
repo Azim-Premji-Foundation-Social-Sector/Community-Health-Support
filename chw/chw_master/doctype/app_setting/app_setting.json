@@ -20,6 +20,8 @@
   "my_work_ncd",
   "my_work_cancer",
   "section_break_mch_forms",
+  "use_household_profile_mch",
+  "use_family_members_mch",
   "use_preconception_reg_and_followup",
   "use_pregnancy_registration",
   "use_anc_follow_up",
@@ -31,15 +33,32 @@
   "use_child_growth_monitoring",
   "use_mch_volunteer_intake_form_postpartum",
   "section_break_palliative_forms",
+  "use_household_profile_palliative",
+  "use_family_members_palliative",
   "use_palliative_care_initial_assessment_form",
   "column_break_palliative_forms",
   "use_palliative_care_followup",
   "section_break_cancer_forms",
+  "use_household_profile_cancer",
+  "use_family_members_cancer",
   "use_main_screening_form",
   "column_break_cancer_forms",
   "use_clinical_evaluation",
   "use_outreach_clinic",
   "choose_msf_fields",
+  "section_break_mental_health_forms",
+  "use_household_profile_mental_health",
+  "use_family_members_mental_health",
+  "use_mental_health",
+  "use_socio_demographic_and_identification_form",
+  "use_common_mental_disorder",
+  "column_break_mental_health_forms",
+  "use_severe_mental_disorder",
+  "use_alcohol_use_disorder",
+  "use_opioids_use_disorder",
+  "section_break_ncd_forms",
+  "use_household_profile_ncd",
+  "use_family_members_ncd",
   "hidden_form_fields",
   "section_break_login",
   "login_headline",
@@ -117,6 +136,20 @@
   },
   {
    "default": "1",
+   "fieldname": "use_household_profile_mch",
+   "fieldtype": "Check",
+   "label": "Household profile",
+   "description": "Shared with every programme. Off when this programme's forms don't need it."
+  },
+  {
+   "default": "1",
+   "fieldname": "use_family_members_mch",
+   "fieldtype": "Check",
+   "label": "Family members",
+   "description": "Shared with every programme. Off when this programme's forms don't need it."
+  },
+  {
+   "default": "1",
    "fieldname": "use_preconception_reg_and_followup",
    "fieldtype": "Check",
    "label": "Preconception Reg and Followup"
@@ -181,6 +214,20 @@
   },
   {
    "default": "1",
+   "fieldname": "use_household_profile_palliative",
+   "fieldtype": "Check",
+   "label": "Household profile",
+   "description": "Shared with every programme. Off when this programme's forms don't need it."
+  },
+  {
+   "default": "1",
+   "fieldname": "use_family_members_palliative",
+   "fieldtype": "Check",
+   "label": "Family members",
+   "description": "Shared with every programme. Off when this programme's forms don't need it."
+  },
+  {
+   "default": "1",
    "fieldname": "use_palliative_care_initial_assessment_form",
    "fieldtype": "Check",
    "label": "Palliative Care Initial Assessment Form"
@@ -200,6 +247,20 @@
    "fieldname": "section_break_cancer_forms",
    "fieldtype": "Section Break",
    "label": "Cancer Forms"
+  },
+  {
+   "default": "1",
+   "fieldname": "use_household_profile_cancer",
+   "fieldtype": "Check",
+   "label": "Household profile",
+   "description": "Shared with every programme. Off when this programme's forms don't need it."
+  },
+  {
+   "default": "1",
+   "fieldname": "use_family_members_cancer",
+   "fieldtype": "Check",
+   "label": "Family members",
+   "description": "Shared with every programme. Off when this programme's forms don't need it."
   },
   {
    "default": "1",
@@ -232,6 +293,86 @@
    "label": "Choose Main Screening Form fields"
   },
   {
+   "depends_on": "eval:doc.enable_mental_health",
+   "fieldname": "section_break_mental_health_forms",
+   "fieldtype": "Section Break",
+   "label": "Mental Health Care Forms"
+  },
+  {
+   "default": "1",
+   "fieldname": "use_household_profile_mental_health",
+   "fieldtype": "Check",
+   "label": "Household profile",
+   "description": "Shared with every programme. Off when this programme's forms don't need it."
+  },
+  {
+   "default": "1",
+   "fieldname": "use_family_members_mental_health",
+   "fieldtype": "Check",
+   "label": "Family members",
+   "description": "Shared with every programme. Off when this programme's forms don't need it."
+  },
+  {
+   "default": "1",
+   "fieldname": "use_mental_health",
+   "fieldtype": "Check",
+   "label": "Mental Health"
+  },
+  {
+   "default": "1",
+   "fieldname": "use_socio_demographic_and_identification_form",
+   "fieldtype": "Check",
+   "label": "Socio-Demographic and Identification Form"
+  },
+  {
+   "default": "1",
+   "fieldname": "use_common_mental_disorder",
+   "fieldtype": "Check",
+   "label": "Common Mental Disorder"
+  },
+  {
+   "fieldname": "column_break_mental_health_forms",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "use_severe_mental_disorder",
+   "fieldtype": "Check",
+   "label": "Severe Mental Disorder"
+  },
+  {
+   "default": "1",
+   "fieldname": "use_alcohol_use_disorder",
+   "fieldtype": "Check",
+   "label": "Alcohol Use Disorder"
+  },
+  {
+   "default": "1",
+   "fieldname": "use_opioids_use_disorder",
+   "fieldtype": "Check",
+   "label": "Opioids Use Disorder"
+  },
+  {
+   "depends_on": "eval:doc.enable_ncd",
+   "fieldname": "section_break_ncd_forms",
+   "fieldtype": "Section Break",
+   "label": "NCD Care Forms"
+  },
+  {
+   "default": "1",
+   "fieldname": "use_household_profile_ncd",
+   "fieldtype": "Check",
+   "label": "Household profile",
+   "description": "Shared with every programme. Off when this programme's forms don't need it."
+  },
+  {
+   "default": "1",
+   "fieldname": "use_family_members_ncd",
+   "fieldtype": "Check",
+   "label": "Family members",
+   "description": "Shared with every programme. Off when this programme's forms don't need it."
+  },
+  {
    "description": "Set with the Choose ... fields button: {\"Main Screening Form\": [fieldname, ...]}",
    "fieldname": "hidden_form_fields",
    "fieldtype": "Long Text",
@@ -251,7 +392,7 @@
    "label": "Login Headline"
   },
   {
-   "default": "Track visits, follow-ups, and growth monitoring in one place \u2014 built for community health workers on the ground.",
+   "default": "Track visits, follow-ups, and growth monitoring in one place — built for community health workers on the ground.",
    "description": "Supporting text shown below the headline on the login page.",
    "fieldname": "login_description",
    "fieldtype": "Small Text",
@@ -376,7 +517,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-25 10:00:00.000000",
+ "modified": "2026-12-14 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "CHW Master",
  "name": "App Setting",

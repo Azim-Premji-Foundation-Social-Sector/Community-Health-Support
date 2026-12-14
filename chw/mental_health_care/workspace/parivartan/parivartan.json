@@ -1,0 +1,104 @@
+{
+ "app": "chw",
+ "charts": [
+  {
+   "chart_name": "Severe Mental Disorder",
+   "docstatus": 0,
+   "idx": 1,
+   "label": "Severe Mental Disorder"
+  },
+  {
+   "chart_name": "Socio Demographic Detail",
+   "docstatus": 0,
+   "idx": 1,
+   "label": "Socio Demographic Detail"
+  },
+  {
+   "chart_name": "Common Mental Disorder",
+   "docstatus": 0,
+   "idx": 1,
+   "label": "Common Mental Disorder"
+  },
+  {
+   "chart_name": "Alcohol Use Disorder",
+   "docstatus": 0,
+   "idx": 2,
+   "label": "Alcohol Use Disorder"
+  },
+  {
+   "chart_name": "Opiods Use Disorder",
+   "docstatus": 0,
+   "idx": 3,
+   "label": "Opioids Use Disorder"
+  }
+ ],
+ "content": "[{\"id\":\"KZC_liueUl\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Parivartan</span>\",\"col\":12}},{\"id\":\"IDvsWFklvz\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Socio Demographic Details\",\"col\":4}},{\"id\":\"t2Q9hFnrVd\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Common Mental Disorder\",\"col\":4}},{\"id\":\"tcLN2WwXMP\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Severe Mental Disorder\",\"col\":4}},{\"id\":\"UE-K7FQqPc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Alcohol Used Disorder\",\"col\":4}},{\"id\":\"dS_PsY4VOr\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Opioids Used Disorder\",\"col\":4}},{\"id\":\"dihk5e6-zo\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Reports\",\"col\":3}},{\"id\":\"SHE9BZHIrE\",\"type\":\"header\",\"data\":{\"text\":\"<span style=\\\"font-size: 18px; letter-spacing: 0.18px;\\\"><b>Dashboard</b></span>\",\"col\":12}},{\"id\":\"wHjeC2qO0a\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Socio Demographic Detail\",\"col\":6}},{\"id\":\"zM8Y4Z2UFx\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Common Mental Disorder\",\"col\":6}},{\"id\":\"EBj2viZ9HR\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Severe Mental Disorder\",\"col\":6}},{\"id\":\"OdQVJq-TvE\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Alcohol Use Disorder\",\"col\":6}},{\"id\":\"6fIXZr0MXM\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Opioids Use Disorder\",\"col\":6}}]",
+ "creation": "2025-11-30 22:13:54.191320",
+ "custom": 0,
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "non-profit",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Parivartan",
+ "links": [],
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mental Health Care",
+ "name": "Parivartan",
+ "number_cards": [
+  {
+   "docstatus": 0,
+   "idx": 1,
+   "label": "Socio Demographic Details",
+   "number_card_name": "Socio Demographic Details"
+  },
+  {
+   "docstatus": 0,
+   "idx": 2,
+   "label": "Alcohol Used Disorder",
+   "number_card_name": "Alcohol Used Disorder"
+  },
+  {
+   "docstatus": 0,
+   "idx": 3,
+   "label": "Severe Mental Disorder",
+   "number_card_name": "Severe Mental Disorder"
+  },
+  {
+   "docstatus": 0,
+   "idx": 4,
+   "label": "Opioids Used Disorder",
+   "number_card_name": "Opioids Used Disorder"
+  },
+  {
+   "docstatus": 0,
+   "idx": 5,
+   "label": "Common Mental Disorder",
+   "number_card_name": "Common Mental Disorder"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 1.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "docstatus": 0,
+   "idx": 1,
+   "label": "Reports",
+   "type": "URL",
+   "url": "/parivartan-dashboard"
+  }
+ ],
+ "standard": 1,
+ "title": "Parivartan"
+}
