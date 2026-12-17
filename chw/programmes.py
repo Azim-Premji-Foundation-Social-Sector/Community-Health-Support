@@ -213,6 +213,19 @@ PROGRAMMES = {
 			"HPV DNA Result Type",
 		],
 	},
+	"tb": {
+		"module": "TB Care",
+		"role": "TB Care Worker",
+		"field": "enable_tb",
+		"label": "Tuberculosis (TB)",
+		"home_title": "Tuberculosis (TB)",
+		"icon": "wind",
+		"doctypes": ["TB Screening"],
+		"sidebar": ["TB Screening"],
+		"number_cards": [],
+		"shortcuts": ["TB Screening"],
+		"masters": [],
+	},
 }
 
 # The one App Module Setting that holds every switched-on programme's

@@ -35,8 +35,8 @@ onMounted(async () => {
     wb.messageSkipWaiting()
     if (updateToastShown) return
     updateToastShown = true
-    toast.info(t('The app has been updated. Reload when convenient to use the new version.'), {
-      duration: 10000,
+    toast.info(t('A new version is ready. Reload to use it.'), {
+      duration: Infinity,
       action: {
         label: t('Reload'),
         onClick: () => window.location.reload(),
@@ -48,6 +48,14 @@ onMounted(async () => {
     if (!event.isUpdate && !event.isExternal) toast.success(t('The app is ready to work offline.'))
   })
   wb.addEventListener('waiting', activateUpdate)
+
+  // Look for a new version while the app stays open (a phone can keep it
+  // open for days), and when the user comes back to it.
+  const check = () => wb.update().catch(() => {})
+  setInterval(check, 30 * 60 * 1000)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') check()
+  })
 
   wb.register().catch((error) => {
     // Non-fatal - the app still works online exactly as before, it just

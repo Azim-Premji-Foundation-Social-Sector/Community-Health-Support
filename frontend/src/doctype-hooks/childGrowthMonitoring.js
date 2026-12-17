@@ -84,30 +84,28 @@ async function getIntervalDays(ctx, classification) {
   }
 }
 
-// Pre-fill the table, only while it's empty: 0-5 years every "Normal"
-// interval (the same monthly schedule as the retired Malnutrition doctype),
-// then yearly visits from age 6 to 11 - the rows the server's
-// generate_visit_schedule() would make.
+// Pre-fill the table, only while it's empty, from the Visit Schedule Master:
+// each visit is the date of birth plus that visit's Window Opens Day.
 async function generateVisitSchedule(values, ctx) {
   if (!values.date_of_birth || (values[TABLE] || []).length) return
   const state = stateFor(values, ctx)
   const seq = ++state.genSeq
   const dob = values.date_of_birth
-  const intervalDays = await getIntervalDays(ctx, 'Normal')
-  // Dropped if DOB changed or rows appeared while the interval was loading.
-  if (seq !== state.genSeq || values.date_of_birth !== dob || (values[TABLE] || []).length) return
+  let schedule = []
+  try {
+    schedule = (await ctx.call('chw.chw_master.visit_schedule.get_visit_schedule_rows', {
+      applies_to: 'Child Growth Monitoring',
+    })) || []
+  } catch {
+    schedule = []
+  }
+  // Dropped if DOB changed or rows appeared while the schedule was loading.
+  if (!schedule.length || seq !== state.genSeq || values.date_of_birth !== dob || (values[TABLE] || []).length) return
 
-  const rows = []
-  const endDate0to5y = addMonths(dob, 60)
-  let visitDate = addDays(dob, intervalDays)
-  while (visitDate <= endDate0to5y) {
-    rows.push({ date: visitDate, stage: getCareStage(monthsBetween(dob, visitDate)), status: 'Pending' })
-    visitDate = addDays(visitDate, intervalDays)
-  }
-  for (let m = 72; m <= 132; m += 12) {
-    rows.push({ date: addMonths(dob, m), stage: STAGE_5Y_TO_11Y, status: 'Pending' })
-  }
-  values[TABLE] = rows
+  values[TABLE] = schedule.map((row) => {
+    const date = addDays(dob, row.window_opens_day)
+    return { date, stage: getCareStage(monthsBetween(dob, date)), status: 'Pending' }
+  })
   await calculateNextFollowupDate(values, ctx)
 }
 

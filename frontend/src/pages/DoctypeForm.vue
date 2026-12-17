@@ -148,7 +148,7 @@
         Inside a card: two independent columns (CSS multi-column, not a
         grid) so fields of different heights never push the columns out of
         line; spacing is each field's own bottom margin. -->
-        <section v-for="sec in formSections" :key="sec.key" :class="ui.FORM_SECTION">
+        <section v-for="sec in formSections" :key="sec.key" :data-sec-key="sec.key" :class="ui.FORM_SECTION">
           <button
             v-if="sec.label && sec.collapsible"
             type="button"
@@ -891,6 +891,7 @@ watch(
     if (!savedState) {
       markSaved()
       runAfterLoad()
+      jumpToSite()
     }
   },
   { immediate: true, deep: true },
@@ -1089,6 +1090,20 @@ async function showField(fieldname) {
   const el = document.querySelector(`[data-fieldname="${CSS.escape(fieldname)}"]`)
   el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   el?.querySelector('input, textarea, select, button')?.focus({ preventScroll: true })
+}
+
+// `?site=oral|breast|cervical` (from the Overview popups): open the form at
+// that screening part, so its status is what the user sees first.
+async function jumpToSite() {
+  const site = String(route.query.site || '').toLowerCase()
+  if (!site) return
+  await nextTick()
+  await nextTick()
+  const sec = formSections.value.find((s) => (s.label || '').toLowerCase().includes(site))
+  if (!sec) return
+  if (sec.collapsible) openSections.add(sec.key)
+  await nextTick()
+  document.querySelector(`[data-sec-key="${CSS.escape(sec.key)}"]`)?.scrollIntoView({ block: 'start' })
 }
 
 async function save() {

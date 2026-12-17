@@ -85,6 +85,30 @@ def get_continue_policy(applies_to, high_risk, defaults):
 	)
 
 
+def get_interval_policy(applies_to, high_risk):
+	"""Continue-style programs whose cadence itself depends on risk (NCD):
+	a High Risk = Yes record, if one exists, sets the interval for risk
+	patients; everyone else uses the blank/No record. Returns None when
+	the program has no Continue record at all - the caller decides what
+	to do then (there is no built-in default)."""
+	rows = _continue_rows_for(applies_to)
+	if not rows:
+		return None
+	base_row = (
+		next((r for r in rows if not r.high_risk), None)
+		or next((r for r in rows if r.high_risk == "No"), None)
+		or rows[0]
+	)
+	risk_row = next((r for r in rows if r.high_risk == "Yes"), None)
+	row = risk_row if ((high_risk or "No") == "Yes" and risk_row) else base_row
+	if not row.window_opens_day:
+		return None
+	return frappe._dict(
+		interval_days=row.window_opens_day,
+		window_count=row.automatic_window_count or 1,
+	)
+
+
 def get_visit_window(applies_to, visit_number, default_schedule, default_risk_alert_days):
 	"""Specific-style programs (PNC/Postpartum/Child 6w-1y): row matched by
 	its own Visit Number field within that program's one Visit Schedule
@@ -166,3 +190,8 @@ def get_continue_policy_for_js(applies_to, high_risk=None, window_days=30, alert
 			"automatic_window_count": frappe.utils.cint(automatic_window_count),
 		},
 	)
+
+
+@frappe.whitelist()
+def get_interval_policy_for_js(applies_to, high_risk=None):
+	return get_interval_policy(applies_to, high_risk)

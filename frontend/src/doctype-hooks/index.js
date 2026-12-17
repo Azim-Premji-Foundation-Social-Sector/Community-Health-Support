@@ -14,6 +14,7 @@ import outreachClinic from './outreachClinic'
 import pnc from './pnc'
 import postpartum from './postpartum'
 import preconception from './preconception'
+import tbScreening from './tbScreening'
 import pregnancyRegistration from './pregnancyRegistration'
 import severeMentalDisorder from './severeMentalDisorder'
 import socioDemographicForm from './socioDemographicForm'
@@ -63,6 +64,7 @@ const HOOKS = {
   'Main Screening Form': mainScreeningForm,
   NCD: ncd,
   'Opioids Use Disorder': opioidsUseDisorder,
+  'TB Screening': tbScreening,
   'Outreach Clinic': outreachClinic,
   PNC: pnc,
   'Postpartum Reg and Followup': postpartum,

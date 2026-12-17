@@ -13,12 +13,14 @@
   "column_break_programmes",
   "enable_ncd",
   "enable_cancer",
+  "enable_tb",
   "section_break_features",
   "my_work_mch",
   "my_work_palliative",
   "my_work_mental_health",
   "my_work_ncd",
   "my_work_cancer",
+  "my_work_tb",
   "section_break_mch_forms",
   "use_household_profile_mch",
   "use_family_members_mch",
@@ -127,6 +129,12 @@
    "fieldname": "enable_cancer",
    "fieldtype": "Check",
    "label": "Cancer"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_tb",
+   "fieldtype": "Check",
+   "label": "Tuberculosis (TB)"
   },
   {
    "depends_on": "eval:doc.enable_mch",
@@ -511,6 +519,13 @@
    "fieldname": "my_work_cancer",
    "fieldtype": "Check",
    "label": "My Work: Cancer"
+  },
+  {
+   "default": "1",
+   "description": "Show My Work (the list of due visits) to TB users. Switch it off to hide it from them.",
+   "fieldname": "my_work_tb",
+   "fieldtype": "Check",
+   "label": "My Work: TB"
   }
  ],
  "grid_page_length": 50,

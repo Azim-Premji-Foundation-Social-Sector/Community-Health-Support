@@ -47,6 +47,7 @@ declare module 'vue' {
     RecordChildTable: typeof import('./src/components/RecordChildTable.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    ScreeningStatusTable: typeof import('./src/components/ScreeningStatusTable.vue')['default']
     SettingsDialog: typeof import('./src/components/SettingsDialog.vue')['default']
     SettingsDoctypePanel: typeof import('./src/components/SettingsDoctypePanel.vue')['default']
     SignatureField: typeof import('./src/components/SignatureField.vue')['default']

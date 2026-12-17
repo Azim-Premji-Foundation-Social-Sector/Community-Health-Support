@@ -66,14 +66,53 @@ DISPLAY_FIELDS = {
 }
 
 
+def _one_per_person(names):
+    """Main Screening Forms count people, not forms: when a person has more
+    than one form, the one that has a Clinical Evaluation is kept, else the
+    latest."""
+    evaluated = set()
+    if frappe.db.exists("DocType", "Clinical Evaluation"):
+        evaluated = set(
+            frappe.get_all(
+                "Clinical Evaluation",
+                filters={"main_screening_form": ["in", names], "docstatus": ["<", 2]},
+                pluck="main_screening_form",
+                limit_page_length=0,
+            )
+        )
+    rows = frappe.get_all(
+        "Main Screening Form",
+        filters={"name": ["in", names]},
+        fields=["name", "fmid"],
+        order_by="creation desc",
+        limit_page_length=0,
+    )
+    rows.sort(key=lambda r: r.name not in evaluated)  # stable: keeps newest-first within each group
+    seen, keep = set(), []
+    for r in rows:
+        if r.fmid:
+            if r.fmid in seen:
+                continue
+            seen.add(r.fmid)
+        keep.append(r.name)
+    return keep
+
+
 class Ctx:
     """The page's filters, and the records each doctype has under them -
     worked out once per request."""
 
-    def __init__(self, village=None, health_worker=None, date_range=None):
+    def __init__(self, village=None, health_worker=None, date_range=None, from_date=None, to_date=None):
         self.village = village if village and village != ALL_VILLAGES else None
         self.health_worker = health_worker if health_worker and health_worker != ALL_HEALTH_WORKERS else None
-        self.from_date, self.to_date = _dashboard_date_bounds(date_range)
+        if date_range == "custom":
+            # either end may be left open; a swapped pair is put the right way round
+            start, end = getdate(from_date) if from_date else None, getdate(to_date) if to_date else None
+            if start and end and start > end:
+                start, end = end, start
+            self.from_date, self.to_date = start or getdate("1900-01-01"), end or getdate("2999-12-31")
+        else:
+            self.from_date, self.to_date = _dashboard_date_bounds(date_range)
         self._scopes = {}
         self._cache = {}
 
@@ -113,7 +152,10 @@ class Ctx:
                     filters.append([hw_field, "=", self.health_worker])
                 elif fm_link:
                     filters.append([fm_link, "in", self._members(health_worker=self.health_worker) or [""]])
-        return frappe.get_list(doctype, filters=filters, pluck="name", limit_page_length=0)
+        names = frappe.get_list(doctype, filters=filters, pluck="name", limit_page_length=0)
+        if doctype == "Main Screening Form" and names and meta.has_field("fmid"):
+            names = _one_per_person(names)
+        return names
 
     def _members(self, village=None, health_worker=None):
         filters = {}
@@ -153,7 +195,7 @@ def count(doctype, condition=None):
     return fn
 
 
-def field_split(doctype, field, segments, exclude=(), blank=_("Not recorded")):
+def field_split(doctype, field, segments, exclude=(), blank=_("Not recorded"), only=None):
     """A donut over one Select field's values. `segments`: [(value, label,
     tone)] in order; other values come after, grey; empty -> `blank`."""
 
@@ -161,7 +203,13 @@ def field_split(doctype, field, segments, exclude=(), blank=_("Not recorded")):
         known = {value for value, _label, _tone in segments}
         mapping = {}
         extra = []
+        allowed = None
+        if only:
+            names = ctx.scope(doctype)
+            allowed = set(frappe.get_all(doctype, filters={"name": ["in", names], **only}, pluck="name", limit_page_length=0)) if names else set()
         for name, value in ctx.values(doctype, field).items():
+            if allowed is not None and name not in allowed:
+                continue
             value = value or ""
             if value in exclude:
                 continue
@@ -382,6 +430,34 @@ def cancer_referred(ctx):
     return {"doctype": "Main Screening Form", "names": [r["screening"] for r in cancer_rows(ctx)]}
 
 
+def referred_parts(ctx):
+    """Of the people referred, how many for each site (a person referred for
+    two sites counts in both) and how many for two or more."""
+    rows = cancer_rows(ctx)
+    parts = [
+        {"label": label, "value": len([r for r in rows if site in r["sites"]]), "tone": site}
+        for site, label in (("oral", _("Oral")), ("breast", _("Breast")), ("cervical", _("Cervical")))
+    ]
+    parts.append({"label": _("2 or more"), "value": len([r for r in rows if len(r["sites"]) > 1]), "tone": "grey"})
+    return parts
+
+
+# KPI metric -> extra breakdown shown on its card
+def consent_parts(ctx):
+    """Consent given / not given, each opening its people (with the reasons)."""
+    _kind, data = _run("ca.consent_split", ctx)
+    counts = {}
+    for seg in data["map"].values():
+        counts[seg] = counts.get(seg, 0) + 1
+    return [
+        {"label": _("Given"), "value": counts.get("Yes", 0), "tone": "good", "metric": "ca.consent_split", "segment": "Yes"},
+        {"label": _("Not given"), "value": counts.get("No", 0), "tone": "bad", "metric": "ca.consent_split", "segment": "No"},
+    ]
+
+
+KPI_PARTS = {"ca.consent": consent_parts}
+
+
 def cancer_referred_for(ctx):
     mapping = {}
     for r in cancer_rows(ctx):
@@ -401,11 +477,108 @@ def cancer_evaluated(ctx):
     return {"doctype": "Main Screening Form", "names": [r["screening"] for r in cancer_rows(ctx) if r["status"] == "completed"]}
 
 
+def _reason_text(reason, other=None):
+    """The words for why consent was not given."""
+    if not reason:
+        return _("Reason not recorded")
+    if reason == "Others":
+        return _("Other: {0}").format(other) if other else _("Other reason")
+    return _(reason)
+
+
+def _survey_states(ctx):
+    """For each person eligible for cancer screening: {person: (done, reason)}.
+    Done means a Main Screening Form with consent given; otherwise the reason
+    is "Not visited yet" (no form) or why consent was refused."""
+    eligible = ctx.scope("Family members")
+    if eligible:
+        eligible = frappe.get_all(
+            "Family members", filters={"name": ["in", eligible], "cancer_screening_eligible": "Yes"}, pluck="name", limit_page_length=0
+        )
+    forms = {}
+    if eligible and not is_doctype_disabled("Main Screening Form"):
+        for f in frappe.get_all(
+            "Main Screening Form",
+            filters={"fmid": ["in", eligible]},
+            fields=["fmid", "consent_given", "consent_not_given_reason", "consent_other_reason"],
+            order_by="creation asc",
+            limit_page_length=0,
+        ):
+            forms[f.fmid] = f
+    states = {}
+    for person in eligible:
+        f = forms.get(person)
+        if not f:
+            states[person] = (False, _("Not visited yet"))
+        elif f.consent_given == "Yes":
+            states[person] = (True, "")
+        else:
+            states[person] = (False, _reason_text(f.consent_not_given_reason, f.consent_other_reason))
+    return states
+
+
+def cancer_survey(ctx):
+    """Eligible people: survey done (Yes) or not (No)."""
+    mapping = {name: ("Yes" if done else "No") for name, (done, _reason) in _survey_states(ctx).items()}
+    segs = [("Yes", _("Survey done"), GOOD), ("No", _("Survey not done"), BAD)]
+    return {"doctype": "Family members", "map": mapping, "segments": segs}
+
+
+def survey_reasons(ctx, names):
+    return {n: reason for n, (done, reason) in _survey_states(ctx).items() if not done}
+
+
+def consent_reasons(ctx, names):
+    """Why consent was not given, for the forms where it was refused."""
+    out = {}
+    if names:
+        for f in frappe.get_all(
+            "Main Screening Form",
+            filters={"name": ["in", names], "consent_given": "No"},
+            fields=["name", "consent_not_given_reason", "consent_other_reason"],
+            limit_page_length=0,
+        ):
+            out[f.name] = _reason_text(f.consent_not_given_reason, f.consent_other_reason)
+    return out
+
+
+# metric -> function(ctx, names) giving {name: reason}, shown as a Reason
+# column in the list behind that number
+def eligibility_reasons(ctx, names):
+    """Why each person is not eligible for cancer screening."""
+    out = {}
+    if names:
+        for r in frappe.get_all(
+            "Family members",
+            filters={"name": ["in", names], "cancer_screening_eligible": "No"},
+            fields=["name", "cancer_not_eligible_reason"],
+            limit_page_length=0,
+        ):
+            out[r.name] = r.cancer_not_eligible_reason or _("Not a woman aged 30–65 and not a tobacco user")
+    return out
+
+
+def referred_for_text(ctx, names):
+    """What each referred person was referred for: "Oral, Breast"."""
+    labels = {"oral": _("Oral"), "breast": _("Breast"), "cervical": _("Cervical")}
+    wanted = set(names)
+    return {
+        r["screening"]: ", ".join(labels[x] for x in ("oral", "breast", "cervical") if x in r["sites"])
+        for r in cancer_rows(ctx)
+        if r["screening"] in wanted
+    }
+
+
+REASONS = {"ca.survey": survey_reasons, "ca.consent_split": consent_reasons, "ca.referred": referred_for_text, "ca.eligible_split": eligibility_reasons}
+# the column's heading when it is not "Reason"
+REASON_LABELS = {"ca.referred": _("Referred for")}
+
+
 SCREENING_STATUS = [
     ("Completed", _("Completed"), GOOD),
     ("Moved to Clinical Evaluation", _("Moved to Clinical Evaluation"), BAD),
     ("In Progress", _("In progress"), MID),
-    ("Pending", _("Pending (“Not now”)"), WAIT),
+    ("Pending", _("Pending"), WAIT),
     ("Not Screened", _("Not screened"), NONE),
     ("Not Done", _("Not done"), NONE),
 ]
@@ -496,11 +669,14 @@ METRICS = {
     "ca.screened": ("count", cancer_screened),
     "ca.referred": ("count", cancer_referred),
     "ca.evaluated": ("count", cancer_evaluated),
-    "ca.oral": ("split", field_split("Main Screening Form", "oral_screening_status", SCREENING_STATUS, exclude=("Not Applicable",))),
-    "ca.breast": ("split", field_split("Main Screening Form", "breast_screening_status", SCREENING_STATUS, exclude=("Not Applicable",))),
-    "ca.cervical": ("split", field_split("Main Screening Form", "cervical_screening_status", SCREENING_STATUS, exclude=("Not Applicable",))),
+    "ca.registered": ("count", count("Main Screening Form")),
+    "ca.survey": ("split", cancer_survey),
+    "ca.oral": ("split", field_split("Main Screening Form", "oral_screening_status", SCREENING_STATUS, exclude=("Not Applicable",), only={"consent_given": "Yes"})),
+    "ca.breast": ("split", field_split("Main Screening Form", "breast_screening_status", SCREENING_STATUS, exclude=("Not Applicable",), only={"consent_given": "Yes"})),
+    "ca.cervical": ("split", field_split("Main Screening Form", "cervical_screening_status", SCREENING_STATUS, exclude=("Not Applicable",), only={"consent_given": "Yes"})),
     "ca.referred_for": ("split", cancer_referred_for),
     "ca.evaluation": ("split", cancer_evaluation),
+    "ca.eligible_split": ("split", field_split("Family members", "cancer_screening_eligible", [("Yes", _("Eligible"), GOOD), ("No", _("Not eligible"), NONE)], blank=_("Not checked"))),
     "ca.consent_split": ("split", field_split("Main Screening Form", "consent_given", [("Yes", _("Given"), GOOD), ("No", _("Not given"), BAD)])),
 }
 
@@ -512,8 +688,6 @@ SECTIONS = [
         "kpis": [
             ("hh.households", _("Households"), _("Surveyed")),
             ("hh.members", _("Family members"), _("In those households")),
-            ("hh.women", _("Women"), _("Family members")),
-            ("hh.under5", _("Children under 5"), _("Family members")),
             ("hh.multi", _("In 2 or more programmes"), _("Seen by more than one team")),
         ],
         "donuts": [
@@ -599,26 +773,107 @@ SECTIONS = [
     {
         "key": "cancer", "programme": "cancer", "title": _("Cancer screening"), "subtitle": _("From eligibility to clinical evaluation"),
         "kpis": [
-            ("ca.eligible", _("Eligible"), _("Women 30–65 or tobacco users")),
-            ("ca.consent", _("Consent given"), _("Main Screening Form")),
+            ("ca.eligible", _("Eligible"), _("Women 30–65 or tobacco users, from the households")),
+            ("ca.consent", _("Consent given"), _("Of the people registered")),
             ("ca.screened", _("Screened"), _("1 or more screening finished")),
             ("ca.referred", _("Referred to clinic"), _("Referral = Yes and finished")),
             ("ca.evaluated", _("Evaluations done"), _("Clinical evaluation submitted")),
         ],
-        "journey": (_("From survey to clinic"), [
-            ("ca.eligible", _("Eligible")), ("ca.consent", _("Consent given")), ("ca.screened", _("Screened")),
+        "journey": (_("From registration to clinic"), [
+            ("ca.registered", _("Registered")), ("ca.consent", _("Consent given")), ("ca.screened", _("Screened")),
             ("ca.referred", _("Referred")), ("ca.evaluated", _("Evaluated")),
         ]),
         "donuts": [
+            ("ca.eligible_split", _("Eligible for screening"), _("Women 30–65 and tobacco users"), _("members")),
+            ("ca.survey", _("Survey done"), _("Eligible people surveyed with consent given"), _("eligible")),
             ("ca.oral", _("Oral screening"), _("Everyone who gave consent"), _("people")),
             ("ca.breast", _("Breast screening"), _("Women who gave consent"), _("women")),
             ("ca.cervical", _("Cervical screening"), _("Women who gave consent"), _("women")),
             ("ca.referred_for", _("Referred for"), _("Each person once"), _("referred")),
             ("ca.evaluation", _("Clinical evaluation"), _("Where each referred person is now"), _("referred")),
-            ("ca.consent_split", _("Consent"), _("Main Screening Form"), _("people")),
         ],
     },
 ]
+
+# ---- Extras per programme: who is doing what, and how it moves ----
+
+BREAKDOWN = {
+    "cancer": [
+        ("ca.registered", _("Registered")), ("ca.consent", _("Consent")), ("ca.screened", _("Screened")),
+        ("ca.referred", _("Referred")), ("ca.evaluated", _("Evaluated")),
+    ],
+}
+
+
+def _metric_count(ctx, metric, segment=None):
+    kind, data = _run(metric, ctx)
+    if kind == "count":
+        return len(data["names"])
+    return len([1 for value in data["map"].values() if value == segment])
+
+
+def _breakdown(programme, ctx, village, health_worker, date_range, from_date, to_date):
+    """Each metric, village by village and health worker by health worker."""
+    metrics = BREAKDOWN.get(programme)
+    if not metrics or is_doctype_disabled("Main Screening Form"):
+        return None
+    names = ctx.scope("Main Screening Form")
+    forms = frappe.get_all("Main Screening Form", filters={"name": ["in", names]}, fields=["village", "fmid"], limit_page_length=0) if names else []
+
+    def table(keys, make_ctx):
+        rows = []
+        for key in keys[:20]:
+            c = make_ctx(key)
+            rows.append({"key": key, "label": key, "values": [_metric_count(c, m) for m, _lab in metrics]})
+        rows.sort(key=lambda r: -r["values"][0])
+        # people with no village / health worker recorded, so the rows add up
+        rest = [_metric_count(ctx, m) - sum(r["values"][i] for r in rows) for i, (m, _lab) in enumerate(metrics)]
+        if any(v > 0 for v in rest):
+            rows.append({"key": None, "label": _("Not recorded"), "values": [max(v, 0) for v in rest]})
+        return rows
+
+    out = {"cols": [{"metric": m, "label": lab} for m, lab in metrics], "village": [], "health_worker": []}
+    if not village or village == ALL_VILLAGES:
+        villages = sorted({f.village for f in forms if f.village})
+        out["village"] = table(villages, lambda v: Ctx(v, health_worker, date_range, from_date, to_date))
+    if not health_worker or health_worker == ALL_HEALTH_WORKERS:
+        fmids = [f.fmid for f in forms if f.fmid]
+        workers = set()
+        if fmids:
+            workers = {w for w in frappe.get_all("Family members", filters={"name": ["in", fmids]}, pluck="health_worker_name", limit_page_length=0) if w}
+        out["health_worker"] = table(sorted(workers), lambda w: Ctx(village, w, date_range, from_date, to_date))
+    return out if (out["village"] or out["health_worker"]) else None
+
+
+def _trend(programme, village, health_worker):
+    """Forms registered each week for the last 8 weeks (dates filter ignored)."""
+    if programme != "cancer" or is_doctype_disabled("Main Screening Form"):
+        return None
+    ctx = Ctx(village, health_worker, "all")
+    names = ctx.scope("Main Screening Form")
+    today = getdate(nowdate())
+    first = add_days(today, -today.weekday() - 49)
+    counts = {}
+    if names:
+        for row in frappe.get_all("Main Screening Form", filters={"name": ["in", names], "creation": [">=", f"{first} 00:00:00"]}, fields=["creation"], limit_page_length=0):
+            day = getdate(row.creation)
+            monday = add_days(day, -day.weekday())
+            counts[monday] = counts.get(monday, 0) + 1
+    points = []
+    for i in range(8):
+        monday = add_days(first, 7 * i)
+        points.append({"label": monday.strftime("%d %b").lstrip("0"), "value": counts.get(monday, 0)})
+    return {"title": _("Registered each week"), "note": _("Last 8 weeks"), "points": points}
+
+
+def _previous_ctx(ctx, village, health_worker):
+    """The same filters shifted back by one period, or None for all time."""
+    if not (ctx.from_date and ctx.to_date) or ctx.from_date.year < 1950 or ctx.to_date.year > 2900:
+        return None
+    span = (ctx.to_date - ctx.from_date).days + 1
+    last = add_days(ctx.from_date, -1)
+    return Ctx(village, health_worker, "custom", add_days(last, -(span - 1)), last)
+
 
 
 def _check():
@@ -632,11 +887,12 @@ def _run(metric_id, ctx):
 
 
 @frappe.whitelist()
-def get_overview(village=None, health_worker=None, date_range=None):
+def get_overview(village=None, health_worker=None, date_range=None, from_date=None, to_date=None):
     """The whole page: households & families, then each programme that is
     switched on in App Setting."""
     _check()
-    ctx = Ctx(village, health_worker, date_range)
+    ctx = Ctx(village, health_worker, date_range, from_date, to_date)
+    previous = _previous_ctx(ctx, village, health_worker)
     on = enabled_programmes()
     sections = []
     for sec in SECTIONS:
@@ -649,7 +905,13 @@ def get_overview(village=None, health_worker=None, date_range=None):
             _kind, data = _run(metric_id, ctx)
             if not _has_doctype(data):
                 continue
-            out["kpis"].append({"metric": metric_id, "label": label, "note": note, "value": len(data["names"])})
+            kpi = {"metric": metric_id, "label": label, "note": note, "value": len(data["names"])}
+            if previous:
+                _pk, before = _run(metric_id, previous)
+                kpi["delta"] = kpi["value"] - len(before["names"])
+            if metric_id in KPI_PARTS:
+                kpi["parts"] = KPI_PARTS[metric_id](ctx)
+            out["kpis"].append(kpi)
         if sec.get("journey"):
             title, steps = sec["journey"]
             journey = []
@@ -659,8 +921,8 @@ def get_overview(village=None, health_worker=None, date_range=None):
                     journey.append({"metric": metric_id, "label": label, "value": len(data["names"])})
             if journey:
                 out["journey"] = {"title": title, "steps": journey}
-        for metric_id, title, note, unit in sec["donuts"]:
-            if metric_id == "hh.programmes" and not on:
+        for metric_id, title, note, unit, *style in sec["donuts"]:
+            if metric_id == "hh.programmes" and len([k for k in on if k in PROGRAMME_MEMBER_LINKS]) < 2:
                 continue
             _kind, data = _run(metric_id, ctx)
             if not _has_doctype(data):
@@ -669,7 +931,7 @@ def get_overview(village=None, health_worker=None, date_range=None):
             for seg in data["map"].values():
                 counts[seg] = counts.get(seg, 0) + 1
             out["donuts"].append({
-                "metric": metric_id, "title": title, "note": note, "unit": unit,
+                "metric": metric_id, "title": title, "note": note, "unit": unit, "style": style[0] if style else "donut",
                 "total": len(data["map"]),
                 "segments": [
                     {"key": key, "label": label, "tone": tone, "value": counts.get(key, 0)}
@@ -677,7 +939,7 @@ def get_overview(village=None, health_worker=None, date_range=None):
                 ],
             })
         sections.append(out)
-    return {"programmes": on, "sections": sections}
+    return {"programmes": on, "sections": sections, "compared": bool(previous)}
 
 
 def _has_doctype(data):
@@ -685,13 +947,13 @@ def _has_doctype(data):
 
 
 @frappe.whitelist()
-def get_overview_records(metric, segment=None, village=None, health_worker=None, date_range=None, start=0, page_length=50):
+def get_overview_records(metric, segment=None, village=None, health_worker=None, date_range=None, from_date=None, to_date=None, start=0, page_length=50):
     """The people behind one number: a count metric, a whole donut, or one
     donut slice (segment). Paged; `total` is the full count."""
     _check()
     if metric not in METRICS:
         frappe.throw(_("Unknown number: {0}").format(metric))
-    ctx = Ctx(village, health_worker, date_range)
+    ctx = Ctx(village, health_worker, date_range, from_date, to_date)
     kind, data = _run(metric, ctx)
     doctype = data["doctype"]
     if kind == "count":
@@ -711,7 +973,12 @@ def get_overview_records(metric, segment=None, village=None, health_worker=None,
     total = len(names)
     start, page_length = cint(start), cint(page_length) or 50
     page = names[start:start + page_length]
-    return {"doctype": doctype, "total": total, "records": _display_rows(doctype, page, labels)}
+    rows = _display_rows(doctype, page, labels)
+    if metric in REASONS:
+        reasons = REASONS[metric](ctx, page)
+        for r in rows:
+            r["reason"] = reasons.get(r["name"], "")
+    return {"doctype": doctype, "total": total, "records": rows, "has_reason": metric in REASONS, "reason_label": REASON_LABELS.get(metric) or _("Reason")}
 
 
 def _display_rows(doctype, names, labels):
@@ -738,4 +1005,30 @@ def _display_rows(doctype, names, labels):
         for key, field in wanted.items():
             row[key] = r.get(field) if field and meta.has_field(field) else None
         rows.append(row)
+    _fill_from_member(doctype, meta, rows)
     return rows
+
+
+def _fill_from_member(doctype, meta, rows):
+    """A row with no name of its own (a form saved without one) takes the
+    person's details from the family member it is linked to."""
+    if not meta.has_field("fmid"):
+        return
+    missing = [r for r in rows if not r["title"]]
+    if not missing:
+        return
+    links = dict(frappe.get_all(doctype, filters={"name": ["in", [r["name"] for r in missing]]}, fields=["name", "fmid"], as_list=True))
+    members = {
+        m.name: m
+        for m in frappe.get_all(
+            "Family members", filters={"name": ["in", list(set(filter(None, links.values())))]}, fields=["name", "family_member", "age", "gender", "village"], limit_page_length=0
+        )
+    }
+    for r in missing:
+        m = members.get(links.get(r["name"]))
+        if m:
+            r["title"] = m.family_member
+            r["age"] = r["age"] or m.age
+            r["gender"] = r["gender"] or m.gender
+            r["village"] = r["village"] or m.village
+

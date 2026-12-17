@@ -1,36 +1,24 @@
 // Ports chw/ncd_care/doctype/ncd/ncd.js (the Desk form script) into the Vue
 // app's hook contract - see doctype-hooks/index.js and DoctypeForm.vue.
-// The visit schedule and next-visit date follow ncd.py (generate_visit_schedule,
+// The visit schedule (from the Visit Schedule Master) and next-visit date follow ncd.py (generate_visit_schedule,
 // set_next_followup_date) so what the form shows is what gets saved: the
 // server only fills the schedule when the table is empty, so rows built here
 // are kept as they are.
 
 import { addDays, today, warnIfNotDigits } from './utils'
 
-const HIGH_RISK_INTERVAL_DAYS = 30
-const NORMAL_RISK_DEFAULT_INTERVAL_DAYS = 60
-const SCHEDULE_DURATION_DAYS = 365
-
-// Same as get_interval_days() on both sides: 30 days for a high-risk member,
-// else the disease's own interval, else 60. A missing/zero interval falls
-// back to 60 like the server's `or`; a negative one would loop forever there,
-// so it's treated the same as missing here.
-async function getIntervalDays(values, ctx, highRisk = values.high_risk) {
-  if (highRisk === 'Yes') return HIGH_RISK_INTERVAL_DAYS
-  if (values.disease) {
-    try {
-      const res = await ctx.call('frappe.client.get_value', {
-        doctype: 'NCD Disease',
-        filters: values.disease,
-        fieldname: 'interval_days',
-      })
-      const days = Number(res?.interval_days)
-      if (days > 0) return days
-    } catch {
-      // unreadable disease master - default interval
-    }
+// Interval and number of visits come from the Visit Schedule Master (NCD) -
+// nothing is hardcoded here. Returns null when no master record exists.
+async function getPolicy(ctx, highRisk) {
+  try {
+    const res = await ctx.call('chw.chw_master.visit_schedule.get_interval_policy_for_js', {
+      applies_to: 'NCD',
+      high_risk: highRisk || '',
+    })
+    return res?.interval_days > 0 ? res : null
+  } catch {
+    return null
   }
-  return NORMAL_RISK_DEFAULT_INTERVAL_DAYS
 }
 
 // high_risk is fetched from the family member (fetch_from), and that fetch
@@ -63,16 +51,16 @@ async function generateVisitSchedule(values, ctx) {
   }
 
   const highRisk = await memberHighRisk(values, ctx)
-  const intervalDays = await getIntervalDays(values, ctx, highRisk)
+  const policy = await getPolicy(ctx, highRisk)
+  if (!policy) return
   if (seq !== scheduleSeq || !values.familymember_id || (values.ncd_followup || []).length) return
 
-  // A year of Pending visits, first one interval from today.
+  // Pending visits from the master: first one interval from today.
   const rows = []
-  const endDate = addDays(today(), SCHEDULE_DURATION_DAYS)
-  let visitDate = addDays(today(), intervalDays)
-  while (visitDate <= endDate) {
+  let visitDate = addDays(today(), policy.interval_days)
+  for (let i = 0; i < policy.window_count; i++) {
     rows.push({ date: visitDate, status: 'Pending' })
-    visitDate = addDays(visitDate, intervalDays)
+    visitDate = addDays(visitDate, policy.interval_days)
   }
   if (!Array.isArray(values.ncd_followup)) values.ncd_followup = []
   values.ncd_followup.push(...rows)
@@ -114,9 +102,9 @@ async function calculateNextVisitDate(values, ctx) {
 
   // Every visit done: one interval after the latest.
   const lastDate = datedRows.reduce((latest, row) => (row.date > latest ? row.date : latest), datedRows[0].date)
-  const intervalDays = await getIntervalDays(values, ctx)
-  if (seq !== nextDateSeq) return
-  setNextDate(values, addDays(lastDate, intervalDays))
+  const policy = await getPolicy(ctx, values.high_risk)
+  if (!policy || seq !== nextDateSeq) return
+  setNextDate(values, addDays(lastDate, policy.interval_days))
 }
 
 export default {

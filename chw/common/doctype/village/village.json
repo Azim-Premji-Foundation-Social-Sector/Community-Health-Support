@@ -96,6 +96,12 @@
    "read": 1,
    "print": 1,
    "report": 1,
+   "role": "TB Care Worker"
+  },
+  {
+   "read": 1,
+   "print": 1,
+   "report": 1,
    "role": "Cancer Worker"
   }
  ],

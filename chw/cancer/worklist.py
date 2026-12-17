@@ -12,6 +12,41 @@ from chw.cancer.doctype.main_screening_form.main_screening_form import REFERRAL_
 SITES = tuple(REFERRAL_FIELDS)
 
 
+def progress_stages(names):
+	"""How far each registration has got, for the Registered / Screened /
+	Evaluated tracker on every Cancer list, so the three lists always agree:
+
+	- 1: registered
+	- 2: screened (every screening that applies is finished) or referred
+	  (at least one finished with Referral = Yes)
+	- 3: Clinical Evaluation submitted
+
+	`names` are Main Screening Form names the caller may already read."""
+	names = [n for n in names if n]
+	if not names:
+		return {}
+	site_columns = ", ".join(f"`{site}_finished`, `{field}`" for site, field in REFERRAL_FIELDS.items())
+	forms = frappe.db.sql(
+		f"select name, gender, {site_columns} from `tabMain Screening Form` where name in %(names)s",
+		{"names": names},
+		as_dict=True,
+	)
+	evaluated = set(
+		frappe.get_all(
+			"Clinical Evaluation",
+			filters={"main_screening_form": ["in", names], "docstatus": 1},
+			pluck="main_screening_form",
+		)
+	)
+	stages = {}
+	for f in forms:
+		applies = [site for site in SITES if site == "oral" or f.gender != "Male"]
+		screened = all(f.get(f"{site}_finished") for site in applies)
+		referred = any(f.get(field) == "Yes" and f.get(f"{site}_finished") for site, field in REFERRAL_FIELDS.items())
+		stages[f.name] = 3 if f.name in evaluated else 2 if (screened or referred) else 1
+	return stages
+
+
 def referred_count():
 	"""The Home tile's number for Clinical Evaluation: everyone referred (the
 	worklist's Total referred), not only the evaluations started so far.
@@ -19,9 +54,19 @@ def referred_count():
 	if not frappe.has_permission("Main Screening Form", "read"):
 		return None
 	return frappe.db.sql(
-		f"""select count(*) from `tabMain Screening Form`
+		f"""select count(distinct coalesce(nullif(fmid, ''), name)) from `tabMain Screening Form`
 		where {referred_condition()} {get_match_cond("Main Screening Form")}"""
 	)[0][0]
+
+
+def _member_names(fmids):
+	"""{family member ID: name} - a registration saved without a name of its
+	own takes the family member's, and every list shows that ID, not the
+	registration's own number series."""
+	fmids = list({f for f in fmids if f})
+	if not fmids or not frappe.has_permission("Family members", "read"):
+		return {}
+	return dict(frappe.get_all("Family members", filters={"name": ["in", fmids]}, fields=["name", "family_member"], as_list=True, limit_page_length=0))
 
 
 @frappe.whitelist()
@@ -43,7 +88,7 @@ def get_clinical_worklist():
 
 	site_columns = ", ".join(f"`{site}_finished`, `{site}_finished_on`, `{field}`" for site, field in REFERRAL_FIELDS.items())
 	screenings = frappe.db.sql(
-		f"""select name, name1, age, gender, mobile_number, village, owner, creation, {site_columns}
+		f"""select name, fmid, name1, age, gender, mobile_number, village, owner, creation, {site_columns}
 		from `tabMain Screening Form`
 		where {referred_condition()}
 			{get_match_cond("Main Screening Form")}""",
@@ -67,6 +112,7 @@ def get_clinical_worklist():
 		for u in frappe.get_all("User", filters={"name": ["in", list(owners)]}, fields=["name", "full_name"])
 	}
 
+	member_names = _member_names(s.fmid for s in screenings)
 	rows = []
 	for s in screenings:
 		sites = [site for site, field in REFERRAL_FIELDS.items() if s.get(field) == "Yes" and s.get(f"{site}_finished")]
@@ -81,7 +127,8 @@ def get_clinical_worklist():
 		rows.append(
 			{
 				"screening": s.name,
-				"patient_name": s.name1,
+				"member": s.fmid,
+				"patient_name": s.name1 or member_names.get(s.fmid),
 				"age": s.age,
 				"gender": s.gender,
 				"mobile_number": s.mobile_number,
@@ -96,7 +143,14 @@ def get_clinical_worklist():
 		)
 	# Newest first - a record just added is at the top.
 	rows.sort(key=lambda r: r["creation"], reverse=True)
-	return rows
+	# One row per person: a person registered twice shows once - the form
+	# that already has an evaluation, else the newest.
+	best = {}
+	for r in rows:
+		m = r["member"]
+		if m and (m not in best or (r["evaluation"] and not best[m]["evaluation"])):
+			best[m] = r
+	return [r for r in rows if not r["member"] or best[r["member"]] is r]
 
 
 # ---- Screening: everyone who gave consent ---------------------------------
@@ -134,7 +188,7 @@ def get_screening_worklist():
 
 	site_columns = ", ".join(f"`{site}_finished`, `{site}_screening_status`" for site in SITES)
 	screenings = frappe.db.sql(
-		f"""select name, name1, age, gender, mobile_number, village, owner, consent_date, creation, {site_columns}
+		f"""select name, fmid, name1, age, gender, mobile_number, village, owner, consent_date, creation, {site_columns}
 		from `tabMain Screening Form`
 		where consent_given = 'Yes' {get_match_cond("Main Screening Form")}""",
 		as_dict=True,
@@ -145,6 +199,8 @@ def get_screening_worklist():
 		for u in frappe.get_all("User", filters={"name": ["in", list(owners)]}, fields=["name", "full_name"])
 	} if owners else {}
 
+	stages = progress_stages([s.name for s in screenings])
+	member_names = _member_names(s.fmid for s in screenings)
 	rows = []
 	for s in screenings:
 		sites = {}
@@ -165,7 +221,8 @@ def get_screening_worklist():
 		rows.append(
 			{
 				"registration": s.name,
-				"patient_name": s.name1,
+				"member": s.fmid,
+				"patient_name": s.name1 or member_names.get(s.fmid),
 				"age": s.age,
 				"gender": s.gender,
 				"mobile_number": s.mobile_number,
@@ -175,6 +232,7 @@ def get_screening_worklist():
 				"creation": str(s.creation),
 				"sites": sites,
 				"status": status,
+				"stage": stages.get(s.name, 1),
 			}
 		)
 	# Newest first - a record just added is at the top.
@@ -206,14 +264,16 @@ def get_registration_worklist():
 		limit_page_length=0,
 	)
 	registered = {r.fmid for r in registrations if r.fmid}
+	stages = progress_stages([r.name for r in registrations if r.consent_given == "Yes"])
 
+	member_names = _member_names(r.fmid for r in registrations)
 	rows = []
 	for r in registrations:
 		rows.append(
 			{
 				"member": r.fmid,
 				"registration": r.name,
-				"patient_name": r.name1,
+				"patient_name": r.name1 or member_names.get(r.fmid),
 				"age": r.age,
 				"gender": r.gender,
 				"mobile_number": r.mobile_number,
@@ -222,6 +282,7 @@ def get_registration_worklist():
 				"consent_date": str(getdate(r.consent_date)) if r.consent_date else None,
 				"creation": str(r.creation),
 				"status": "consent_yes" if r.consent_given == "Yes" else "consent_no" if r.consent_given == "No" else "registered",
+				"stage": stages.get(r.name, 1),
 				"sort": "1" + str(r.creation),
 			}
 		)
@@ -249,6 +310,7 @@ def get_registration_worklist():
 					"consent_date": None,
 					"creation": str(m.creation),
 					"status": "to_register",
+					"stage": 0,
 					"sort": "0" + str(m.creation),
 				}
 			)

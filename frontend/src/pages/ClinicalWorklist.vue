@@ -147,7 +147,7 @@
           <RecordCard
             v-for="row in visibleRows"
             :key="row.screening"
-            :name="row.patient_name || row.screening"
+            :name="row.patient_name || row.member || row.screening"
             :line="personLine(row)"
             :chips="siteChips(row)"
             :meta="[
@@ -400,7 +400,7 @@ function sitesText(row) {
   return SITES.filter((s) => row.sites.includes(s)).map((s) => t(SITE_LABEL[s])).join(', ')
 }
 function personLine(row) {
-  return [row.patient_name ? row.screening : '', row.age ? t('{0} y', [row.age]) : '', row.gender ? t(row.gender) : '', row.mobile_number].filter(Boolean).join(' · ')
+  return [row.member || (row.patient_name ? row.screening : ''), row.age ? t('{0} y', [row.age]) : '', row.gender ? t(row.gender) : '', row.mobile_number].filter(Boolean).join(' · ')
 }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 function dateText(iso) {

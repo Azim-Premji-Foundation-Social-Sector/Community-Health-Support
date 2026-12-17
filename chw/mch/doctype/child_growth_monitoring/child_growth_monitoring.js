@@ -118,30 +118,28 @@ function generate_visit_schedule(frm) {
 
 	const dob = frm.doc.date_of_birth;
 
-	frappe.db.get_value("Malnutrition Category Master", "Normal", "interval_days").then((res) => {
-		const interval_days = (res.message && res.message.interval_days) || 30;
-		const end_date_0_5y = frappe.datetime.add_months(dob, 60);
-		let visit_date = frappe.datetime.add_days(dob, interval_days);
-		while (visit_date <= end_date_0_5y) {
-			frm.add_child("growth_followup", {
-				date: visit_date,
-				stage: get_care_stage(months_between(dob, visit_date)),
-				status: "Pending",
+	// Visits come from the Visit Schedule Master: DOB + each visit's Window Opens Day.
+	frappe
+		.call({
+			method: "chw.chw_master.visit_schedule.get_visit_schedule_rows",
+			args: { applies_to: "Child Growth Monitoring" },
+		})
+		.then((r) => {
+			const rows = r.message || [];
+			if (!rows.length) {
+				return;
+			}
+			rows.forEach((row) => {
+				const visit_date = frappe.datetime.add_days(dob, row.window_opens_day);
+				frm.add_child("growth_followup", {
+					date: visit_date,
+					stage: get_care_stage(months_between(dob, visit_date)),
+					status: "Pending",
+				});
 			});
-			visit_date = frappe.datetime.add_days(visit_date, interval_days);
-		}
-
-		for (let m = 72; m <= 132; m += 12) {
-			frm.add_child("growth_followup", {
-				date: frappe.datetime.add_months(dob, m),
-				stage: "5 Years to 11 Years",
-				status: "Pending",
-			});
-		}
-
-		frm.refresh_field("growth_followup");
-		calculate_next_followup_date(frm);
-	});
+			frm.refresh_field("growth_followup");
+			calculate_next_followup_date(frm);
+		});
 }
 
 function calculate_next_followup_date(frm) {

@@ -89,7 +89,7 @@
           <RecordCard
             v-for="row in visibleRows"
             :key="row.registration"
-            :name="row.patient_name || row.registration"
+            :name="row.patient_name || row.member || row.registration"
             :line="personLine(row)"
             :chips="siteChips(row)"
             :meta="[
@@ -99,7 +99,7 @@
             :added="addedMeta(row.creation)"
             :status-label="t(STATUS[row.status].label)"
             :status-dot="STATUS[row.status].dot"
-            :stage="row.status === 'screened' ? 2 : 1"
+            :stage="row.stage ?? (row.status === 'screened' ? 2 : 1)"
             :action-label="t(STATUS[row.status].action)"
             :action-class="actionClass(row)"
             @open="open(row)"
@@ -210,7 +210,7 @@ const filtered = computed(() => {
     (r) =>
       (!village.value || r.village === village.value) &&
       (!gender.value || r.gender === gender.value) &&
-      (!needle || [r.registration, r.patient_name, r.mobile_number].some((v) => String(v || '').toLowerCase().includes(needle))),
+      (!needle || [r.registration, r.member, r.patient_name, r.mobile_number].some((v) => String(v || '').toLowerCase().includes(needle))),
   )
 })
 const visibleRows = computed(() => filtered.value.filter((r) => status.value === 'all' || r.status === status.value))
@@ -221,7 +221,7 @@ const statusCards = computed(() => [
 
 // --- Rows ------------------------------------------------------------------
 function personLine(row) {
-  return [row.patient_name ? row.registration : '', row.age ? t('{0} y', [row.age]) : '', row.gender ? t(row.gender) : '', row.mobile_number].filter(Boolean).join(' · ')
+  return [row.member || (row.patient_name ? row.registration : ''), row.age ? t('{0} y', [row.age]) : '', row.gender ? t(row.gender) : '', row.mobile_number].filter(Boolean).join(' · ')
 }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 function dateText(iso) {

@@ -94,7 +94,7 @@
           <RecordCard
             v-for="row in visibleRows"
             :key="row.registration || row.member"
-            :name="row.patient_name || row.registration || row.member"
+            :name="row.patient_name || row.member || row.registration"
             :line="personLine(row)"
             :chips="consentChips(row)"
             :meta="[
@@ -104,7 +104,7 @@
             :added="addedMeta(row.creation)"
             :status-label="t(STATUS[row.status].label)"
             :status-dot="STATUS[row.status].dot"
-            :stage="row.status === 'to_register' ? 0 : 1"
+            :stage="row.stage ?? (row.status === 'to_register' ? 0 : 1)"
             :action-label="t(STATUS[row.status].action)"
             :action-class="actionClass(row)"
             @open="open(row)"
@@ -224,7 +224,7 @@ const statusCards = computed(() => [
 
 // --- Rows ------------------------------------------------------------------
 function personLine(row) {
-  return [row.registration || row.member, row.age ? t('{0} y', [row.age]) : '', row.gender ? t(row.gender) : '', row.mobile_number].filter(Boolean).join(' · ')
+  return [row.member || row.registration, row.age ? t('{0} y', [row.age]) : '', row.gender ? t(row.gender) : '', row.mobile_number].filter(Boolean).join(' · ')
 }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 function dateText(iso) {

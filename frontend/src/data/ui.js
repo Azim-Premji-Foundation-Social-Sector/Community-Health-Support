@@ -300,6 +300,16 @@ export const PROGRAMME_TONES = {
     button: 'bg-iris-600 hover:bg-iris-700 dark:bg-iris-600 dark:hover:bg-iris-700',
     dot: 'bg-iris-600 dark:bg-iris-200',
   },
+  tb: {
+    wash: 'bg-moss-50/60 dark:bg-transparent',
+    soft: 'bg-moss-50 ring-moss-100 dark:bg-moss-900/20 dark:ring-moss-900/40',
+    rowHover: 'hover:ring-moss-300 dark:hover:ring-moss-700',
+    tile: 'bg-moss-600 shadow-lg shadow-moss-600/30',
+    text: 'text-moss-700 dark:text-moss-200',
+    tint: 'bg-moss-50 text-moss-700 dark:bg-moss-900/40 dark:text-moss-200',
+    button: 'bg-moss-600 hover:bg-moss-700 dark:bg-moss-600 dark:hover:bg-moss-700',
+    dot: 'bg-moss-600 dark:bg-moss-200',
+  },
   other: {
     wash: 'bg-gray-50 dark:bg-transparent',
     soft: 'bg-gray-100 ring-gray-200 dark:bg-gray-800 dark:ring-gray-700',

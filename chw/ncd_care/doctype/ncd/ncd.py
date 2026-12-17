@@ -6,10 +6,10 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, getdate
 from chw.api import sync_next_visit_todo, validate_phone_number
+from chw.chw_master import visit_schedule
 
-HIGH_RISK_INTERVAL_DAYS = 30
-NORMAL_RISK_DEFAULT_INTERVAL_DAYS = 60
-SCHEDULE_DURATION_DAYS = 365
+# Visit cadence (interval and number of visits) comes only from the Visit
+# Schedule Master record(s) for NCD - nothing is hardcoded here.
 
 
 class NCD(Document):
@@ -39,27 +39,26 @@ class NCD(Document):
 		if age not in (None, "") and int(age) <= 30:
 			frappe.throw(_("NCD tracking is only for family members above 30 years of age."))
 
-	def get_interval_days(self):
-		if self.high_risk == "Yes":
-			return HIGH_RISK_INTERVAL_DAYS
-
-		if self.disease:
-			return frappe.db.get_value("NCD Disease", self.disease, "interval_days") or NORMAL_RISK_DEFAULT_INTERVAL_DAYS
-
-		return NORMAL_RISK_DEFAULT_INTERVAL_DAYS
+	def get_policy(self):
+		return visit_schedule.get_interval_policy("NCD", self.high_risk)
 
 	def generate_visit_schedule(self):
-		"""Pre-fill the NCD Followup table with a year of visits at the applicable interval."""
+		"""Pre-fill the NCD Followup table from the Visit Schedule Master."""
 		if self.ncd_followup or not self.familymember_id:
 			return
 
-		interval_days = self.get_interval_days()
-		today = getdate()
-		end_date = add_days(today, SCHEDULE_DURATION_DAYS)
-		visit_date = add_days(today, interval_days)
-		while visit_date <= end_date:
+		policy = self.get_policy()
+		if not policy:
+			frappe.msgprint(
+				_("No Visit Schedule Master is set for NCD, so follow-up visits were not generated."),
+				indicator="orange",
+			)
+			return
+
+		visit_date = add_days(getdate(), policy.interval_days)
+		for _i in range(policy.window_count):
 			self.append("ncd_followup", {"date": visit_date, "status": "Pending"})
-			visit_date = add_days(visit_date, interval_days)
+			visit_date = add_days(visit_date, policy.interval_days)
 
 	def set_next_followup_date(self):
 		dated_rows = [row for row in self.ncd_followup if row.date]
@@ -77,8 +76,11 @@ class NCD(Document):
 			# next visit due is the earliest visit not yet marked Completed
 			calculated_date = min(getdate(row.date) for row in pending_rows)
 		else:
+			policy = self.get_policy()
+			if not policy:
+				return
 			last_date = max(getdate(row.date) for row in dated_rows)
-			calculated_date = add_days(last_date, self.get_interval_days())
+			calculated_date = add_days(last_date, policy.interval_days)
 
 		self.next_followup_date = calculated_date
 		self.next_followup_date_auto = calculated_date

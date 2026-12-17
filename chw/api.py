@@ -371,6 +371,7 @@ HOME_SHORT_LABELS = {
     'Palliative care followup': 'Follow-up',
     'Mental Health': 'Registration',
     'NCD': 'Registration',
+    'TB Screening': 'Screening',
     'Main Screening Form': 'Main screening',
     'Clinical Evaluation': 'Clinical evaluation',
 }

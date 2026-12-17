@@ -53,22 +53,14 @@ frappe.ui.form.on("NCD Followup Child", {
 	},
 });
 
-const HIGH_RISK_INTERVAL_DAYS = 30;
-const NORMAL_RISK_DEFAULT_INTERVAL_DAYS = 60;
-const SCHEDULE_DURATION_DAYS = 365;
-
-function get_interval_days(frm) {
-	if (frm.doc.high_risk === "Yes") {
-		return Promise.resolve(HIGH_RISK_INTERVAL_DAYS);
-	}
-
-	if (frm.doc.disease) {
-		return frappe.db.get_value("NCD Disease", frm.doc.disease, "interval_days").then((r) => {
-			return (r.message && r.message.interval_days) || NORMAL_RISK_DEFAULT_INTERVAL_DAYS;
-		});
-	}
-
-	return Promise.resolve(NORMAL_RISK_DEFAULT_INTERVAL_DAYS);
+// Interval and visit count come from the Visit Schedule Master (NCD).
+function get_policy(frm) {
+	return frappe
+		.call({
+			method: "chw.chw_master.visit_schedule.get_interval_policy_for_js",
+			args: { applies_to: "NCD", high_risk: frm.doc.high_risk || "" },
+		})
+		.then((r) => r.message || null);
 }
 
 function generate_visit_schedule(frm) {
@@ -77,13 +69,14 @@ function generate_visit_schedule(frm) {
 		return;
 	}
 
-	get_interval_days(frm).then((interval_days) => {
-		const today = frappe.datetime.get_today();
-		const end_date = frappe.datetime.add_days(today, SCHEDULE_DURATION_DAYS);
-		let visit_date = frappe.datetime.add_days(today, interval_days);
-		while (visit_date <= end_date) {
+	get_policy(frm).then((policy) => {
+		if (!policy) {
+			return;
+		}
+		let visit_date = frappe.datetime.add_days(frappe.datetime.get_today(), policy.interval_days);
+		for (let i = 0; i < policy.window_count; i++) {
 			frm.add_child("ncd_followup", { date: visit_date, status: "Pending" });
-			visit_date = frappe.datetime.add_days(visit_date, interval_days);
+			visit_date = frappe.datetime.add_days(visit_date, policy.interval_days);
 		}
 		frm.refresh_field("ncd_followup");
 		calculate_next_ncd_visit_date(frm);
@@ -118,7 +111,9 @@ function calculate_next_ncd_visit_date(frm) {
 	}
 
 	const last_date = dated_rows.reduce((latest, row) => (row.date > latest ? row.date : latest), dated_rows[0].date);
-	get_interval_days(frm).then((interval_days) => {
-		set_next_date(frappe.datetime.add_days(last_date, interval_days));
+	get_policy(frm).then((policy) => {
+		if (policy) {
+			set_next_date(frappe.datetime.add_days(last_date, policy.interval_days));
+		}
 	});
 }

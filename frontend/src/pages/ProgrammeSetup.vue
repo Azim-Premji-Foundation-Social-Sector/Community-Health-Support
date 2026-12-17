@@ -341,6 +341,7 @@ const LOOKS = {
   palliative: { icon: 'heart-handshake', color: '#6d4bc4', description: 'Patients cared for at home.' },
   mental_health: { icon: 'brain', color: '#0f766e', description: 'Registration and follow-up of patients.' },
   ncd: { icon: 'activity', color: '#a0560f', description: 'Hypertension, diabetes and other long-term illness.' },
+  tb: { icon: 'wind', color: '#5f7425', description: 'Household TB screening, symptoms and referral to testing.' },
   cancer: { icon: 'ribbon', color: '#9f1f4f', description: 'Eligibility, oral, breast and cervical screening, and clinical evaluation.' },
 }
 const look = (p) => LOOKS[p.key] || { icon: 'file-text', color: '#5b6560', description: '' }

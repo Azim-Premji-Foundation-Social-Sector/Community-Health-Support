@@ -7,6 +7,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, add_months, getdate, today
 from chw.api import sync_next_visit_todo, validate_phone_number
+from chw.chw_master import visit_schedule
 
 STAGE_0_TO_6M = "0-6 Months"
 STAGE_6M_TO_5Y = "6 Months to 5 Years"
@@ -76,37 +77,28 @@ class ChildGrowthMonitoring(Document):
 		self.care_stage = get_care_stage(self.age_in_months)
 
 	def generate_visit_schedule(self):
-		"""Pre-fill the Growth Followup table with:
-		- 0-5 year visits on the same monthly, MUAC/edema-tracked schedule the
-		  retired Malnutrition doctype used (interval sourced from Malnutrition
-		  Category Master "Normal", so SAM/MAM classification and its follow-up
-		  timing behave identically to before), and
-		- yearly visits from age 6 to age 11, which is new coverage.
-		"""
+		"""Pre-fill the Growth Followup table from the Visit Schedule Master:
+		each visit is the child's date of birth plus that visit's Window
+		Opens Day."""
 		if self.growth_followup or not self.date_of_birth:
 			return
 
-		dob = getdate(self.date_of_birth)
+		rows = visit_schedule.get_visit_schedule_rows("Child Growth Monitoring")
+		if not rows:
+			frappe.msgprint(
+				_("No Visit Schedule Master is set for Child Growth Monitoring, so follow-up visits were not generated."),
+				indicator="orange",
+			)
+			return
 
-		interval_days = frappe.db.get_value("Malnutrition Category Master", "Normal", "interval_days") or 30
-		end_date_0_5y = add_months(dob, AGE_MONTHS_5Y)
-		visit_date = add_days(dob, interval_days)
-		while visit_date <= end_date_0_5y:
+		dob = getdate(self.date_of_birth)
+		for row in rows:
+			visit_date = add_days(dob, row["window_opens_day"])
 			self.append("growth_followup", {
 				"date": visit_date,
 				"stage": get_stage_for_date(dob, visit_date),
 				"status": "Pending",
 			})
-			visit_date = add_days(visit_date, interval_days)
-
-		months = 72
-		while months <= AGE_MONTHS_11Y:
-			self.append("growth_followup", {
-				"date": add_months(dob, months),
-				"stage": STAGE_5Y_TO_11Y,
-				"status": "Pending",
-			})
-			months += 12
 
 	def set_next_followup_date(self):
 		dated_rows = [row for row in self.growth_followup if row.date]

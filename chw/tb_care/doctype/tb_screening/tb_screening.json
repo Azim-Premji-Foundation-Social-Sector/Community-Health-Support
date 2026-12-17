@@ -1,0 +1,365 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "autoname": "TBS-.#####",
+ "creation": "2026-12-11 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sec_family",
+  "screening_date",
+  "hhid",
+  "household_head",
+  "village",
+  "col_family_1",
+  "hamlet",
+  "gram_panchayat",
+  "sub_center",
+  "col_family_2",
+  "health_worker_name",
+  "supervisor",
+  "sec_history",
+  "past_tb",
+  "past_tb_who",
+  "col_history",
+  "on_treatment",
+  "on_treatment_name",
+  "on_treatment_since",
+  "sec_symptoms",
+  "cough_2_weeks",
+  "cough_phlegm",
+  "cough_blood",
+  "long_fever",
+  "night_sweats",
+  "col_symptoms",
+  "weight_loss",
+  "loss_of_appetite",
+  "weakness",
+  "chest_pain",
+  "breathing_difficulty",
+  "sec_symptom_person",
+  "symptom_person",
+  "symptom_person_name",
+  "col_symptom_count",
+  "symptom_count",
+  "sec_action",
+  "action_no_symptoms",
+  "action_referred",
+  "action_advised",
+  "action_already_on_treatment",
+  "col_action",
+  "referral_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "sec_family",
+   "fieldtype": "Section Break",
+   "label": "Family information"
+  },
+  {
+   "fieldname": "screening_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "hhid",
+   "fieldtype": "Link",
+   "label": "HHID",
+   "options": "Household profile",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "household_head",
+   "fieldtype": "Data",
+   "label": "Head of the Family",
+   "fetch_from": "hhid.household_head_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "village",
+   "fieldtype": "Link",
+   "label": "Village",
+   "options": "Village",
+   "fetch_from": "hhid.village",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "col_family_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "hamlet",
+   "fieldtype": "Data",
+   "label": "Hamlet (Phalia) Name",
+   "fetch_from": "hhid.street_name"
+  },
+  {
+   "fieldname": "gram_panchayat",
+   "fieldtype": "Link",
+   "label": "Gram Panchayat",
+   "options": "Gram Panchayat",
+   "fetch_from": "hhid.gram_panchayat"
+  },
+  {
+   "fieldname": "sub_center",
+   "fieldtype": "Link",
+   "label": "Sub Center",
+   "options": "Sub Centre",
+   "fetch_from": "hhid.subcenter"
+  },
+  {
+   "fieldname": "col_family_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "health_worker_name",
+   "fieldtype": "Link",
+   "label": "CHW (Data Collector)",
+   "options": "Health Worker"
+  },
+  {
+   "fieldname": "supervisor",
+   "fieldtype": "Data",
+   "label": "Supervisor"
+  },
+  {
+   "fieldname": "sec_history",
+   "fieldtype": "Section Break",
+   "label": "History of TB in the family"
+  },
+  {
+   "fieldname": "past_tb",
+   "fieldtype": "Select",
+   "label": "Has anyone in the family ever had TB before?",
+   "options": "\nYes\nNo\nDon't know"
+  },
+  {
+   "fieldname": "past_tb_who",
+   "fieldtype": "Data",
+   "label": "If yes, who?",
+   "depends_on": "eval:doc.past_tb=='Yes'"
+  },
+  {
+   "fieldname": "col_history",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "on_treatment",
+   "fieldtype": "Select",
+   "label": "Is anyone in the family currently on TB treatment?",
+   "options": "\nYes\nNo\nDon't know",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "on_treatment_name",
+   "fieldtype": "Data",
+   "label": "Name of the person on treatment",
+   "depends_on": "eval:doc.on_treatment=='Yes'"
+  },
+  {
+   "fieldname": "on_treatment_since",
+   "fieldtype": "Date",
+   "label": "Treatment running since",
+   "depends_on": "eval:doc.on_treatment=='Yes'"
+  },
+  {
+   "fieldname": "sec_symptoms",
+   "fieldtype": "Section Break",
+   "label": "TB symptoms",
+   "description": "Does any family member have any of these symptoms? Tick every symptom seen."
+  },
+  {
+   "fieldname": "cough_2_weeks",
+   "fieldtype": "Check",
+   "label": "Cough for two weeks or more"
+  },
+  {
+   "fieldname": "cough_phlegm",
+   "fieldtype": "Check",
+   "label": "Cough with phlegm"
+  },
+  {
+   "fieldname": "cough_blood",
+   "fieldtype": "Check",
+   "label": "Blood in cough"
+  },
+  {
+   "fieldname": "long_fever",
+   "fieldtype": "Check",
+   "label": "Fever for a long time"
+  },
+  {
+   "fieldname": "night_sweats",
+   "fieldtype": "Check",
+   "label": "Cold sweats at night"
+  },
+  {
+   "fieldname": "col_symptoms",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "weight_loss",
+   "fieldtype": "Check",
+   "label": "Weight loss without any reason"
+  },
+  {
+   "fieldname": "loss_of_appetite",
+   "fieldtype": "Check",
+   "label": "Loss of appetite"
+  },
+  {
+   "fieldname": "weakness",
+   "fieldtype": "Check",
+   "label": "Weakness / tiredness"
+  },
+  {
+   "fieldname": "chest_pain",
+   "fieldtype": "Check",
+   "label": "Chest pain"
+  },
+  {
+   "fieldname": "breathing_difficulty",
+   "fieldtype": "Check",
+   "label": "Difficulty breathing"
+  },
+  {
+   "fieldname": "sec_symptom_person",
+   "fieldtype": "Section Break",
+   "label": "Person with symptoms",
+   "depends_on": "eval:doc.cough_2_weeks||doc.cough_phlegm||doc.cough_blood||doc.long_fever||doc.night_sweats||doc.weight_loss||doc.loss_of_appetite||doc.weakness||doc.chest_pain||doc.breathing_difficulty"
+  },
+  {
+   "fieldname": "symptom_person",
+   "fieldtype": "Link",
+   "label": "Person with symptoms",
+   "options": "Family members",
+   "depends_on": "eval:doc.cough_2_weeks||doc.cough_phlegm||doc.cough_blood||doc.long_fever||doc.night_sweats||doc.weight_loss||doc.loss_of_appetite||doc.weakness||doc.chest_pain||doc.breathing_difficulty"
+  },
+  {
+   "fieldname": "symptom_person_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "fetch_from": "symptom_person.family_member",
+   "read_only": 1,
+   "depends_on": "eval:doc.cough_2_weeks||doc.cough_phlegm||doc.cough_blood||doc.long_fever||doc.night_sweats||doc.weight_loss||doc.loss_of_appetite||doc.weakness||doc.chest_pain||doc.breathing_difficulty"
+  },
+  {
+   "fieldname": "col_symptom_count",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "symptom_count",
+   "fieldtype": "Int",
+   "label": "Symptoms ticked",
+   "read_only": 1,
+   "in_list_view": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "sec_action",
+   "fieldtype": "Section Break",
+   "label": "Action taken by the CHW"
+  },
+  {
+   "fieldname": "action_no_symptoms",
+   "fieldtype": "Check",
+   "label": "No symptoms"
+  },
+  {
+   "fieldname": "action_referred",
+   "fieldtype": "Check",
+   "label": "Referred for TB testing"
+  },
+  {
+   "fieldname": "action_advised",
+   "fieldtype": "Check",
+   "label": "Advised to contact the health centre"
+  },
+  {
+   "fieldname": "action_already_on_treatment",
+   "fieldtype": "Check",
+   "label": "Already on TB treatment"
+  },
+  {
+   "fieldname": "col_action",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "referral_date",
+   "fieldtype": "Date",
+   "label": "Date of referral",
+   "depends_on": "eval:doc.action_referred||doc.action_advised"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-11 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TB Care",
+ "name": "TB Screening",
+ "naming_rule": "Autoincrement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager",
+   "delete": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "CHW Health Worker"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Program Coordinator",
+   "delete": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "TB Care Worker"
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "household_head"
+}

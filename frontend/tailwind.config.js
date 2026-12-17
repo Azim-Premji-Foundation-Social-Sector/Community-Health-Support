@@ -85,6 +85,16 @@ export default {
           700: '#7f3d05',
           900: '#452103',
         },
+        // TB programme. White text passes 4.5:1 on 600 and up.
+        moss: {
+          50: '#f6f8ec',
+          100: '#eaf0d3',
+          200: '#d5e1a9',
+          300: '#b9cc77',
+          600: '#5f7425',
+          700: '#4c5d1f',
+          900: '#343f1c',
+        },
         iris: {
           50: '#f4f2fb',
           100: '#e6e2f6',
