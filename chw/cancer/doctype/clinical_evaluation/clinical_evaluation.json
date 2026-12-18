@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 1,
  "autoname": "format:CE-{#####}",
- "creation": "2026-10-14 18:30:00",
+ "creation": "2026-12-18 09:27:21.009251",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -59,6 +59,7 @@
   "breast_scr_opd_number",
   "breast_mammogram_section",
   "breast_mammogram",
+  "mammogram_report_taken_date",
   "breast_mammogram_right",
   "breast_column_break_mammogram",
   "breast_mammogram_left",
@@ -136,11 +137,11 @@
    "options": "Main Screening Form"
   },
   {
+   "fetch_from": "main_screening_form.fmid",
    "fieldname": "fmid",
    "fieldtype": "Link",
    "label": "Family Member ID",
    "options": "Family members",
-   "fetch_from": "main_screening_form.fmid",
    "read_only": 1
   },
   {
@@ -446,16 +447,18 @@
   {
    "depends_on": "eval:doc.breast_mammogram=='Yes'",
    "fieldname": "breast_mammogram_right",
-   "fieldtype": "Small Text",
-   "label": "Mammogram – Right Breast",
-   "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_mammogram=='Yes'"
+   "fieldtype": "Link",
+   "label": "Mammogram \u2013 Right Breast",
+   "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_mammogram=='Yes'",
+   "options": "Mammogram"
   },
   {
    "depends_on": "eval:doc.breast_mammogram=='Yes'",
    "fieldname": "breast_mammogram_left",
-   "fieldtype": "Small Text",
-   "label": "Mammogram – Left Breast",
-   "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_mammogram=='Yes'"
+   "fieldtype": "Link",
+   "label": "Mammogram \u2013 Left Breast",
+   "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_mammogram=='Yes'",
+   "options": "Mammogram"
   },
   {
    "depends_on": "eval:doc.breast_mammogram=='Yes'",
@@ -485,14 +488,14 @@
    "depends_on": "eval:doc.breast_ultrasound=='Yes'",
    "fieldname": "breast_ultrasound_right",
    "fieldtype": "Small Text",
-   "label": "Ultrasound – Right Breast",
+   "label": "Ultrasound \u2013 Right Breast",
    "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_ultrasound=='Yes'"
   },
   {
    "depends_on": "eval:doc.breast_ultrasound=='Yes'",
    "fieldname": "breast_ultrasound_left",
    "fieldtype": "Small Text",
-   "label": "Ultrasound – Left Breast",
+   "label": "Ultrasound \u2013 Left Breast",
    "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_ultrasound=='Yes'"
   },
   {
@@ -844,13 +847,18 @@
    "options": "Outreach Clinic",
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "mammogram_report_taken_date",
+   "fieldtype": "Data",
+   "label": "Mammogram Report Taken Date"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-07 15:21:54.499006",
+ "modified": "2026-12-18 14:25:33.473200",
  "modified_by": "Administrator",
  "module": "Cancer",
  "name": "Clinical Evaluation",

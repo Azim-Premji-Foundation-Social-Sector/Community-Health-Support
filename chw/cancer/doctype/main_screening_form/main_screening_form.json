@@ -153,6 +153,7 @@
   "breast_referral",
   "breast_referred_for",
   "column_break_breast",
+  "breast_referral_note",
   "breast_screening_completed_note",
   "breast_finished",
   "breast_finished_on",
@@ -182,6 +183,7 @@
   "visual_test_report",
   "cervical_referral",
   "cervical_referred_for",
+  "cervical_referral_note",
   "cervical_screening_completed_note",
   "cervical_finished",
   "cervical_finished_on",
@@ -1199,6 +1201,13 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "breast_referral_note",
+   "fieldtype": "HTML",
+   "depends_on": "eval:doc.breast_referral==\"Yes\"",
+   "options": "<p><b>Patient will move to Clinical Evaluation.</b></p>",
+   "label": "Moves to Clinical Evaluation"
+  },
+  {
    "depends_on": "eval:doc.breast_referral==\"No\"",
    "fieldname": "breast_screening_completed_note",
    "fieldtype": "HTML",
@@ -1429,6 +1438,13 @@
    "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cervical_referral==\"Yes\")",
    "options": "Cervical Referral Child",
    "read_only_depends_on": "eval:doc.cervical_finished"
+  },
+  {
+   "fieldname": "cervical_referral_note",
+   "fieldtype": "HTML",
+   "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_referral==\"Yes\"",
+   "options": "<p><b>Patient will move to Clinical Evaluation.</b></p>",
+   "label": "Moves to Clinical Evaluation"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_referral==\"No\"",

@@ -25,6 +25,7 @@ from chw.programmes import enabled_programmes, is_doctype_disabled
 
 ALL_VILLAGES = "All Villages"
 ALL_HEALTH_WORKERS = "All Health Workers"
+ALL_PANCHAYATS = "All Panchayats"
 
 # Meaning of a segment, coloured the same way on every chart by the page.
 GOOD, BAD, MID, WAIT, NONE, GREY = "good", "bad", "mid", "wait", "none", "grey"
@@ -37,6 +38,9 @@ PARENT_SCOPE = {
     "Clinical Evaluation": ("main_screening_form", "Main Screening Form"),
 }
 HEALTH_WORKER_FIELDS = ("health_worker_name", "assigned_health_worker")
+# Panchayat is stored under a different name on some forms; gender filters people (Family members), so forms with no member link ignore it.
+PANCHAYAT_FIELDS = ("gram_panchayat", "grampanchayat", "panchayat")
+GENDERS = ("Female", "Male")
 # A doctype whose village is in another field than "village".
 VILLAGE_FIELDS = {"Socio-Demographic and Identification Form": "name_of_villagephc"}
 
@@ -102,9 +106,11 @@ class Ctx:
     """The page's filters, and the records each doctype has under them -
     worked out once per request."""
 
-    def __init__(self, village=None, health_worker=None, date_range=None, from_date=None, to_date=None):
+    def __init__(self, village=None, health_worker=None, date_range=None, from_date=None, to_date=None, panchayat=None, gender=None):
         self.village = village if village and village != ALL_VILLAGES else None
         self.health_worker = health_worker if health_worker and health_worker != ALL_HEALTH_WORKERS else None
+        self.panchayat = panchayat if panchayat and panchayat != ALL_PANCHAYATS else None
+        self.gender = gender if gender in GENDERS else None
         if date_range == "custom":
             # either end may be left open; a swapped pair is put the right way round
             start, end = getdate(from_date) if from_date else None, getdate(to_date) if to_date else None
@@ -136,7 +142,7 @@ class Ctx:
             filters.append(["creation", "between", [f"{self.from_date} 00:00:00", f"{self.to_date} 23:59:59"]])
 
         parent = PARENT_SCOPE.get(doctype)
-        if parent and (self.village or self.health_worker):
+        if parent and (self.village or self.health_worker or self.panchayat or self.gender):
             filters.append([parent[0], "in", self.scope(parent[1]) or [""]])
         else:
             fm_link = next((df.fieldname for df in meta.fields if df.fieldtype == "Link" and df.options == "Family members"), None)
@@ -152,13 +158,28 @@ class Ctx:
                     filters.append([hw_field, "=", self.health_worker])
                 elif fm_link:
                     filters.append([fm_link, "in", self._members(health_worker=self.health_worker) or [""]])
+            if self.panchayat:
+                pf = next((f for f in PANCHAYAT_FIELDS if meta.has_field(f)), None)
+                if pf:
+                    filters.append([pf, "=", self.panchayat])
+                elif fm_link:
+                    filters.append([fm_link, "in", self._members(panchayat=self.panchayat) or [""]])
+            if self.gender:
+                if doctype == "Family members":
+                    filters.append(["gender", "=", self.gender])
+                elif fm_link:
+                    filters.append([fm_link, "in", self._members(gender=self.gender) or [""]])
         names = frappe.get_list(doctype, filters=filters, pluck="name", limit_page_length=0)
         if doctype == "Main Screening Form" and names and meta.has_field("fmid"):
             names = _one_per_person(names)
         return names
 
-    def _members(self, village=None, health_worker=None):
+    def _members(self, village=None, health_worker=None, panchayat=None, gender=None):
         filters = {}
+        if panchayat:
+            filters["gram_panchayat"] = panchayat
+        if gender:
+            filters["gender"] = gender
         if village:
             filters["village"] = village
         if health_worker:
@@ -866,13 +887,13 @@ def _trend(programme, village, health_worker):
     return {"title": _("Registered each week"), "note": _("Last 8 weeks"), "points": points}
 
 
-def _previous_ctx(ctx, village, health_worker):
+def _previous_ctx(ctx, village, health_worker):  # same panchayat and gender as ctx
     """The same filters shifted back by one period, or None for all time."""
     if not (ctx.from_date and ctx.to_date) or ctx.from_date.year < 1950 or ctx.to_date.year > 2900:
         return None
     span = (ctx.to_date - ctx.from_date).days + 1
     last = add_days(ctx.from_date, -1)
-    return Ctx(village, health_worker, "custom", add_days(last, -(span - 1)), last)
+    return Ctx(village, health_worker, "custom", add_days(last, -(span - 1)), last, ctx.panchayat, ctx.gender)
 
 
 
@@ -887,11 +908,20 @@ def _run(metric_id, ctx):
 
 
 @frappe.whitelist()
-def get_overview(village=None, health_worker=None, date_range=None, from_date=None, to_date=None):
+def get_overview_places():
+    """Panchayats, and each village's panchayat, for the Overview filters."""
+    _check()
+    panchayats = frappe.get_list("Gram Panchayat", pluck="name", order_by="name asc", limit_page_length=0)
+    villages = frappe.get_list("Village", fields=["name", "village_code as panchayat"], order_by="name asc", limit_page_length=0)
+    return {"panchayats": panchayats, "villages": villages}
+
+
+@frappe.whitelist()
+def get_overview(village=None, health_worker=None, date_range=None, from_date=None, to_date=None, panchayat=None, gender=None):
     """The whole page: households & families, then each programme that is
     switched on in App Setting."""
     _check()
-    ctx = Ctx(village, health_worker, date_range, from_date, to_date)
+    ctx = Ctx(village, health_worker, date_range, from_date, to_date, panchayat, gender)
     previous = _previous_ctx(ctx, village, health_worker)
     on = enabled_programmes()
     sections = []
@@ -947,13 +977,13 @@ def _has_doctype(data):
 
 
 @frappe.whitelist()
-def get_overview_records(metric, segment=None, village=None, health_worker=None, date_range=None, from_date=None, to_date=None, start=0, page_length=50):
+def get_overview_records(metric, segment=None, village=None, health_worker=None, date_range=None, from_date=None, to_date=None, start=0, page_length=50, panchayat=None, gender=None):
     """The people behind one number: a count metric, a whole donut, or one
     donut slice (segment). Paged; `total` is the full count."""
     _check()
     if metric not in METRICS:
         frappe.throw(_("Unknown number: {0}").format(metric))
-    ctx = Ctx(village, health_worker, date_range, from_date, to_date)
+    ctx = Ctx(village, health_worker, date_range, from_date, to_date, panchayat, gender)
     kind, data = _run(metric, ctx)
     doctype = data["doctype"]
     if kind == "count":

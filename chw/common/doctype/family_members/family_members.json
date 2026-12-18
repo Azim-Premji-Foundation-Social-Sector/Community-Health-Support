@@ -142,8 +142,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Name of the Family Member",
-   "unique": 1
+   "label": "Name of the Family Member"
   },
   {
    "fieldname": "relationship",
@@ -416,7 +415,7 @@
    "link_fieldname": "fmid"
   }
  ],
- "modified": "2026-12-11 10:09:43.582409",
+ "modified": "2026-12-18 12:24:30.365114",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Family members",

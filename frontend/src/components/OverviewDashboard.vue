@@ -41,6 +41,10 @@
         <div class="w-56"><DateField v-model="filters.to_date" :label="t('To date')" /></div>
       </template>
       <div :class="ui.FILTER_FIELD">
+        <span :class="ui.FILTER_LABEL">{{ t('Panchayat') }}</span>
+        <FormControl type="select" class="[&_[data-slot=trigger]]:w-full" :options="panchayatOptions" v-model="filters.panchayat" />
+      </div>
+      <div :class="ui.FILTER_FIELD">
         <span :class="ui.FILTER_LABEL">{{ t('Village') }}</span>
         <FormControl type="select" class="[&_[data-slot=trigger]]:w-full" :options="villageOptions" v-model="filters.village" />
       </div>
@@ -48,7 +52,27 @@
         <span :class="ui.FILTER_LABEL">{{ t('Health Worker') }}</span>
         <FormControl type="select" class="[&_[data-slot=trigger]]:w-full" :options="healthWorkerOptions" v-model="filters.health_worker" />
       </div>
+      <div>
+        <span :class="ui.FILTER_LABEL">{{ t('Gender') }}</span>
+        <div class="inline-flex gap-0.5 rounded-lg bg-gray-100 p-0.5 dark:bg-gray-800" role="group" :aria-label="t('Gender')">
+          <button
+            v-for="opt in GENDER_OPTIONS"
+            :key="opt.value"
+            type="button"
+            :aria-pressed="filters.gender === opt.value"
+            class="h-10 rounded-md px-3 text-sm transition sm:h-8"
+            :class="filters.gender === opt.value ? 'bg-navy-900 text-white dark:bg-gray-100 dark:text-gray-900' : 'text-gray-600 [@media(hover:hover)]:hover:bg-white dark:text-gray-300 dark:[@media(hover:hover)]:hover:bg-gray-700'"
+            @click="filters.gender = opt.value"
+          >
+            {{ t(opt.label) }}
+          </button>
+        </div>
+      </div>
       <div class="flex w-full items-center justify-between gap-3 sm:ml-auto sm:w-auto sm:justify-end">
+        <button v-if="hasFilters" type="button" :class="ui.BTN_SECONDARY" @click="clearFilters">
+          <LucideIcon name="x" class="h-4 w-4" />
+          {{ t('Clear filters') }}
+        </button>
         <span v-if="updatedAt" class="text-xs text-gray-600 dark:text-gray-400">{{ t('Updated {0}', [updatedAt]) }}</span>
         <button type="button" :disabled="loading" :class="ui.BTN_PRIMARY" @click="load">
           <LucideIcon name="refresh-cw" class="h-4 w-4" :class="{ 'animate-spin': loading }" />
@@ -414,6 +438,7 @@ import LucideIcon from '@/components/LucideIcon.vue'
 import DateField from '@/components/DateField.vue'
 import ScreeningStatusTable from '@/components/ScreeningStatusTable.vue'
 import { villagesResource, healthWorkersResource, ALL_VILLAGES, ALL_HEALTH_WORKERS } from '@/data/dashboardFilters'
+import { useCall } from 'frappe-ui'
 import { findModuleByDoctype } from '@/data/modules'
 import { t } from '@/data/i18n'
 import * as ui from '@/data/ui'
@@ -464,6 +489,8 @@ const filters = reactive({
   to_date: q1('to'),
   village: q1('village') || ALL_VILLAGES,
   health_worker: q1('worker') || ALL_HEALTH_WORKERS,
+  panchayat: q1('panchayat') || ALL_PANCHAYATS,
+  gender: ['Female', 'Male'].includes(q1('gender')) ? q1('gender') : 'All',
 })
 const filtersOpen = ref(false)
 const stuck = ref(false)
@@ -481,14 +508,45 @@ function syncUrl() {
   put('to', filters.to_date, null)
   put('village', filters.village, ALL_VILLAGES)
   put('worker', filters.health_worker, ALL_HEALTH_WORKERS)
+  put('panchayat', filters.panchayat, ALL_PANCHAYATS)
+  put('gender', filters.gender, 'All')
   router.replace({ query: next })
 }
 if (!villagesResource.data) villagesResource.fetch()
 if (!healthWorkersResource.data) healthWorkersResource.fetch()
-const villageOptions = computed(() => [
-  { label: t(ALL_VILLAGES), value: ALL_VILLAGES },
-  ...(villagesResource.data || []).map((v) => ({ label: v, value: v })),
+const ALL_PANCHAYATS = 'All Panchayats'
+const GENDER_OPTIONS = [
+  { value: 'All', label: 'All' },
+  { value: 'Female', label: 'Women' },
+  { value: 'Male', label: 'Men' },
+]
+// Panchayats, and which village sits in which (a panchayat narrows the village list).
+const placesResource = useCall({ url: '/api/v2/method/chw.overview.get_overview_places', method: 'GET', immediate: true, cacheKey: 'chw-overview-places' })
+const panchayatOptions = computed(() => [
+  { label: t(ALL_PANCHAYATS), value: ALL_PANCHAYATS },
+  ...(placesResource.data?.panchayats || []).map((v) => ({ label: v, value: v })),
 ])
+const villageOptions = computed(() => {
+  const inPanchayat = filters.panchayat !== ALL_PANCHAYATS ? new Set((placesResource.data?.villages || []).filter((v) => v.panchayat === filters.panchayat).map((v) => v.name)) : null
+  return [
+    { label: t(ALL_VILLAGES), value: ALL_VILLAGES },
+    ...(villagesResource.data || []).filter((v) => !inPanchayat || inPanchayat.has(v)).map((v) => ({ label: v, value: v })),
+  ]
+})
+const hasFilters = computed(() => filters.village !== ALL_VILLAGES || filters.health_worker !== ALL_HEALTH_WORKERS || filters.panchayat !== ALL_PANCHAYATS || filters.gender !== 'All' || filters.date_range !== 'all')
+function clearFilters() {
+  filters.date_range = 'all'
+  filters.from_date = null
+  filters.to_date = null
+  filters.village = ALL_VILLAGES
+  filters.health_worker = ALL_HEALTH_WORKERS
+  filters.panchayat = ALL_PANCHAYATS
+  filters.gender = 'All'
+}
+// A village outside the chosen panchayat is dropped.
+watch(() => filters.panchayat, () => {
+  if (filters.village !== ALL_VILLAGES && !villageOptions.value.some((o) => o.value === filters.village)) filters.village = ALL_VILLAGES
+})
 const healthWorkerOptions = computed(() => [
   { label: t(ALL_HEALTH_WORKERS), value: ALL_HEALTH_WORKERS },
   ...(healthWorkersResource.data || []).map((v) => ({ label: v, value: v })),
@@ -522,12 +580,16 @@ const dateLabel = computed(() => {
 })
 const filterChips = computed(() => [
   filters.village !== ALL_VILLAGES ? filters.village : null,
+  filters.panchayat !== ALL_PANCHAYATS ? filters.panchayat : null,
+  filters.gender !== 'All' ? (filters.gender === 'Female' ? t('Women') : t('Men')) : null,
   filters.health_worker !== ALL_HEALTH_WORKERS ? filters.health_worker : null,
   dateLabel.value,
 ].filter(Boolean))
 const filterText = computed(() =>
   [
     filters.village !== ALL_VILLAGES ? filters.village : null,
+    filters.panchayat !== ALL_PANCHAYATS ? filters.panchayat : null,
+    filters.gender !== 'All' ? (filters.gender === 'Female' ? t('Women') : t('Men')) : null,
     filters.health_worker !== ALL_HEALTH_WORKERS ? filters.health_worker : null,
     dateLabel.value,
   ]
@@ -566,7 +628,7 @@ async function load() {
   }
 }
 watch(
-  () => [filters.date_range, filters.from_date, filters.to_date, filters.village, filters.health_worker],
+  () => [filters.date_range, filters.from_date, filters.to_date, filters.village, filters.health_worker, filters.panchayat, filters.gender],
   () => {
     syncUrl()
     load()
