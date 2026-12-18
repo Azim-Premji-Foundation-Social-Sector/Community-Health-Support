@@ -8,6 +8,7 @@
  "field_order": [
   "patient_details_tab",
   "main_screening_form",
+  "fmid",
   "oral_referred",
   "breast_referred",
   "cervical_referred",
@@ -133,6 +134,14 @@
    "fieldtype": "Link",
    "label": "Main Screening Form",
    "options": "Main Screening Form"
+  },
+  {
+   "fieldname": "fmid",
+   "fieldtype": "Link",
+   "label": "Family Member ID",
+   "options": "Family members",
+   "fetch_from": "main_screening_form.fmid",
+   "read_only": 1
   },
   {
    "default": "0",
