@@ -1,6 +1,14 @@
 <template>
+  <AkpsCriteriaTable
+    v-if="isAkpsCriteria"
+    :field="field"
+    :model-value="modelValue"
+    :read-only="readOnly"
+    @update:model-value="$emit('update:modelValue', $event)"
+  />
+
   <GeoLocationField
-    v-if="controlType === 'geolocation'"
+    v-else-if="controlType === 'geolocation'"
     :field="field"
     :model-value="modelValue"
     @update:model-value="$emit('update:modelValue', $event)"
@@ -145,6 +153,7 @@
 import { computed } from 'vue'
 import { FormControl, FileUploader, Button, FeatherIcon, Tooltip } from 'frappe-ui'
 import UserLinkHoverCard from '@/components/UserLinkHoverCard.vue'
+import AkpsCriteriaTable from '@/components/AkpsCriteriaTable.vue'
 import GeoLocationField from '@/components/GeoLocationField.vue'
 import TableMultiSelectField from '@/components/TableMultiSelectField.vue'
 import LinkField from '@/components/LinkField.vue'
@@ -182,6 +191,14 @@ const FROZEN_TO_TODAY_FIELDS = {
 }
 const isFrozenDate = computed(
   () => controlType.value === 'date' && (FROZEN_TO_TODAY_FIELDS[props.doctype] || []).includes(props.field.fieldname),
+)
+
+// A proper "pick one row" table (score + full criteria text together, like
+// the real AKPS scale) instead of a plain dropdown that truncates the long
+// option text - same underlying Select field/values, just a nicer control
+// for this one field.
+const isAkpsCriteria = computed(
+  () => props.doctype === 'Palliative Care AKPS Form' && props.field.fieldname === 'akps_assessment_criteria',
 )
 // Local, not UTC - toISOString() would roll over to tomorrow/yesterday for
 // anyone west/east of UTC in the hours around midnight.

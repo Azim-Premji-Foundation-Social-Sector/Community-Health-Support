@@ -26,6 +26,60 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Mobile-native baseline - this is a mobile-first PWA (see vite.config.js's
+   VitePWA setup) and none of this existed before, so every phone has been
+   getting the full "this is just a website" tell set. */
+html {
+  /* Kills the gray/blue flash on every tap in iOS Safari and Android
+     Chrome - the loudest "this is a website" signal there is. Every
+     tappable element still gets its own :active feedback below. */
+  -webkit-tap-highlight-color: transparent;
+  /* No font-inflation in landscape (iOS bumps small text up on rotate). */
+  -webkit-text-size-adjust: 100%;
+  /* This app has its own scroll containers (AppLayout's <main>, the mobile
+     shell's <main>) - without this, pulling past their top/bottom chains
+     into Android's pull-to-refresh / iOS's whole-page rubber band instead
+     of just stopping, which reads as the scroll container "leaking". */
+  overscroll-behavior: none;
+}
+
+/* iOS Safari zooms the whole page in when a focused input's font is under
+   16px, and never zooms back out on blur - scoped to coarse pointers only
+   (touch), so desktop keeps whatever size each input already uses (several,
+   including AwesomeBar's search box, are 14px/text-sm there by design). */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Removes the ~300ms double-tap-zoom delay on every tap - this app has no
+   double-tap gesture anywhere, so there's nothing to wait for. */
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* A :active press state so touch users (who have no :hover at all) still
+   get instant feedback the moment they press - without it, a button only
+   visibly reacted via iOS's old "fake a hover on tap and leave it stuck"
+   trick, which hoverOnlyWhenSupported (tailwind.config.js) now turns off.
+   Scoped off desktop, where the cursor's own hover is already the
+   feedback and a press-scale would just be a distracting wobble. Kept to
+   `transform` (compositor-only) and the same ease-out this app already
+   uses for its other interactive states (TopNavbar, Home's cards). */
+@media not all and (hover: hover) and (pointer: fine) {
+  button:active,
+  a:active,
+  [role='button']:active {
+    transition: transform 100ms cubic-bezier(0.23, 1, 0.32, 1);
+    transform: scale(0.97);
+  }
+}
+
 /* Brand frappe-ui's own "strong" surfaces - solid buttons (Save, New,
    Log in), switches, tab indicators, tooltips, the calendar's today - in
    the logo's navy instead of near-black, so every built-in component
@@ -143,4 +197,27 @@ body {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* The sidebar's own surface (frappe-ui's Sidebar.vue root is
+   bg-surface-menu-bar, a flat gray everywhere it's used in the app) - a
+   soft forest-to-navy wash here instead, tying it to the same two brand
+   colours as the hero banner and header bar, rather than the sidebar
+   looking like a separate, unstyled app bolted onto a richer page. */
+.chw-sidebar .bg-surface-menu-bar {
+  background-color: theme('colors.forest.50') !important;
+  background-image: linear-gradient(180deg, theme('colors.forest.50'), theme('colors.navy.50'));
+}
+.dark .chw-sidebar .bg-surface-menu-bar {
+  background-color: theme('colors.gray.900') !important;
+  background-image: linear-gradient(180deg, rgba(36, 85, 53, 0.12), rgba(3, 21, 48, 0.2));
+}
+
+/* A non-active item hover reads as "selectable" in the same brand colour,
+   not frappe-ui's default flat gray. */
+.chw-sidebar .hover\:bg-surface-gray-2:hover {
+  background-color: theme('colors.forest.100') !important;
+}
+.dark .chw-sidebar .hover\:bg-surface-gray-2:hover {
+  background-color: rgba(36, 85, 53, 0.25) !important;
 }

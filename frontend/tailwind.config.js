@@ -8,6 +8,13 @@ export default {
     './node_modules/frappe-ui/src/components/**/*.{vue,js,jsx,ts,tsx}',
   ],
   darkMode: 'class',
+  // Every hover: utility in this app (and frappe-ui's own) now compiles
+  // under @media (hover: hover) - without this (Tailwind 3's default),
+  // the first tap on a phone applies :hover and leaves it stuck until the
+  // user taps elsewhere, since touch has no real hover to clear it.
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   theme: {
     extend: {
       // InterVar (self-hosted, see index.css) in front of Tailwind's own

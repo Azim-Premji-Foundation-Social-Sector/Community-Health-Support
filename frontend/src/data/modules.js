@@ -10,7 +10,7 @@ import { useCall } from 'frappe-ui'
 // (see main.js / router.js, which call modulesResource.fetch() once ready).
 //
 // Shape returned by chw.api.get_app_modules:
-// [{ label, icon, doctypes: [{ doctype_name, label, icon, route }] }]
+// [{ label, icon, doctypes: [{ doctype_name, label, icon, route, section }] }]
 export const modulesResource = useCall({
   url: '/api/v2/method/chw.api.get_app_modules',
   method: 'GET',

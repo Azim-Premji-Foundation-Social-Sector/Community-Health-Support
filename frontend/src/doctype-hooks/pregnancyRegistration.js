@@ -4,7 +4,7 @@
 // pregnancy_registration.py validate(), which recomputes them on save, so
 // the form shows what will be saved.
 
-import { addDays, daysBetween, today, warnIfNotDigits } from './utils'
+import { addDays, daysBetween, today, TRIMESTER_COLOR_CLASS, warnIfNotDigits } from './utils'
 
 // Python's divmod/floor division (Math.floor and a sign-safe remainder), so
 // a future LMP reads "-1 weeks 6 days" like the server, not "-1 weeks -1 days".
@@ -22,8 +22,9 @@ export function trimesterFor(weeks) {
 
 function calculateFromLmp(values, ctx) {
   if (!values.lmp_date) {
-    // Server: POG and trimester are emptied without an LMP; the EDD is
-    // left as it was (Desk did nothing at all here).
+    // Server: POG and Trimester are emptied without an LMP; the EDD and the
+    // manually-chosen Trimester at Registration are left as they were
+    // (Desk did nothing here either).
     values.pog = ''
     values.trimester = ''
     return
@@ -32,8 +33,6 @@ function calculateFromLmp(values, ctx) {
   const { weeks, days } = pogParts(values.lmp_date)
   values.pog = `${weeks} weeks ${days} days`
   values.trimester = trimesterFor(weeks)
-  // The server freezes this on the first save only - preview it on a new record.
-  if (ctx.isNew) values.trimester_at_registration = values.trimester
 }
 
 // Python's round(x, 1): round-half-even on the exact binary value. Only
@@ -78,5 +77,14 @@ export default {
     if (fieldname === 'height' || fieldname === 'weight') {
       values.bmi_calculation = registrationBmi(values.height, values.weight)
     }
+  },
+
+  // Trimester fills itself in from LMP Date and is never editable -
+  // coloured by its own value (green/blue/amber) once it has one, so it
+  // reads as "the system did this"; plain/no box while blank. Trimester at
+  // Registration, right next to it, is the manual one now - left plain.
+  fieldClass(fieldname, values) {
+    if (fieldname !== 'trimester') return ''
+    return TRIMESTER_COLOR_CLASS[values.trimester] || ''
   },
 }

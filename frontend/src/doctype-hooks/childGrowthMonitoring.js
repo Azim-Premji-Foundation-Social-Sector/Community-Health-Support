@@ -1,8 +1,9 @@
 // Ports chw/common/doctype/child_growth_monitoring/child_growth_monitoring.js
 // (the Desk form script) into the Vue app's hook contract - see
 // doctype-hooks/index.js and DoctypeForm.vue. Results must match what the
-// controller (child_growth_monitoring.py) recomputes on save: age, age in
-// months and care stage via relativedelta, and the next follow-up date.
+// controller (child_growth_monitoring.py) recomputes on save: age in months
+// and care stage via relativedelta, and the next follow-up date. Age itself
+// is a manual field, not recomputed.
 //
 // Not ported: Desk's onload Health Worker default (DoctypeForm.vue applies
 // it generically) and its familymember_id -> date_of_birth lookup (the
@@ -49,9 +50,10 @@ function stateFor(values, ctx) {
 // Desk's calculate_age. A future DOB is refused and cleared (Desk shows an
 // error dialog); the clearing then comes back as a DOB change of its own,
 // which empties the derived fields - again as in Desk.
+// Age itself is a manual field now - age_in_months and care_stage (what the
+// visit schedule/classification logic actually uses) still come from DOB.
 function calculateAge(values, ctx) {
   if (!values.date_of_birth) {
-    values.age = ''
     values.age_in_months = 0
     values.care_stage = ''
     return false
@@ -63,7 +65,6 @@ function calculateAge(values, ctx) {
     return false
   }
   const ageInMonths = monthsBetween(values.date_of_birth, now)
-  values.age = String(Math.floor(ageInMonths / 12))
   values.age_in_months = ageInMonths
   values.care_stage = getCareStage(ageInMonths)
   return true

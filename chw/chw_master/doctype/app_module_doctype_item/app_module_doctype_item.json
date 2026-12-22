@@ -9,7 +9,8 @@
   "column_break_label",
   "label",
   "icon",
-  "route"
+  "route",
+  "section"
  ],
  "fields": [
   {
@@ -43,6 +44,13 @@
    "fieldname": "route",
    "fieldtype": "Data",
    "label": "Route"
+  },
+  {
+   "description": "Optional sub-heading to group this item under on the Home page (e.g. \"Household\", \"MCH\", \"Palliative Care\"). Items with the same Section are grouped together, in the order they first appear; items left blank show ungrouped, as before.",
+   "fieldname": "section",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Section"
   }
  ],
  "grid_page_length": 50,

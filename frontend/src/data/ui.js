@@ -26,18 +26,18 @@ export const CARD =
 const STAT_CARD_BASE =
   'group relative flex min-h-[8.5rem] flex-col justify-between gap-3 rounded-xl p-4 text-left shadow-sm ring-1 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-forest-300 focus-within:ring-2 focus-within:ring-forest-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-400 dark:hover:ring-forest-700 sm:min-h-[10rem] sm:p-5'
 
-// White card with a thin coloured line along the top edge; the card's
-// number takes the same colour (statCountTone). navy / forest are the
-// brand pair (alternated on Home and Overview); the rest are meaning
-// colours for the Work Orders status cards.
+// White card with a full coloured border; the card's number takes the
+// same colour (statCountTone). navy / forest are the brand pair (alternated
+// on Home and Overview); the rest are meaning colours for the Work Orders
+// status cards.
 const STAT_TONES = {
-  white: 'bg-white ring-gray-200 dark:bg-gray-900 dark:ring-gray-800',
-  navy: 'border-2 border-navy-500 bg-white ring-gray-200 dark:border-navy-400 dark:bg-gray-900 dark:ring-gray-800',
-  forest: 'border-2 border-forest-500 bg-white ring-gray-200 dark:border-forest-400 dark:bg-gray-900 dark:ring-gray-800',
-  blue: 'border-2 border-blue-500 bg-white ring-gray-200 dark:border-blue-400 dark:bg-gray-900 dark:ring-gray-800',
-  amber: 'border-2 border-amber-500 bg-white ring-gray-200 dark:border-amber-400 dark:bg-gray-900 dark:ring-gray-800',
-  red: 'border-2 border-red-500 bg-white ring-gray-200 dark:border-red-400 dark:bg-gray-900 dark:ring-gray-800',
-  green: 'border-2 border-green-600 bg-white ring-gray-200 dark:border-green-400 dark:bg-gray-900 dark:ring-gray-800',
+  white: 'border border-gray-200 bg-white ring-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:ring-gray-800',
+  navy: 'border border-navy-500 bg-white ring-gray-200 dark:border-navy-400 dark:bg-gray-900 dark:ring-gray-800',
+  forest: 'border border-forest-500 bg-white ring-gray-200 dark:border-forest-400 dark:bg-gray-900 dark:ring-gray-800',
+  blue: 'border border-blue-500 bg-white ring-gray-200 dark:border-blue-400 dark:bg-gray-900 dark:ring-gray-800',
+  amber: 'border border-amber-500 bg-white ring-gray-200 dark:border-amber-400 dark:bg-gray-900 dark:ring-gray-800',
+  red: 'border border-red-500 bg-white ring-gray-200 dark:border-red-400 dark:bg-gray-900 dark:ring-gray-800',
+  green: 'border border-green-600 bg-white ring-gray-200 dark:border-green-400 dark:bg-gray-900 dark:ring-gray-800',
 }
 
 const STAT_COUNT_TONES = {

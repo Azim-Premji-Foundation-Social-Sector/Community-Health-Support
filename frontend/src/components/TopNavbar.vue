@@ -1,5 +1,5 @@
 <template>
-  <div class="grid h-12 flex-shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 border-b bg-white px-4 dark:border-gray-800 dark:bg-gray-900">
+  <div class="grid h-12 flex-shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 border-b border-forest-100 bg-gradient-to-r from-forest-50/70 via-white to-forest-50/70 px-4 dark:border-gray-800 dark:from-forest-900/30 dark:via-gray-900 dark:to-forest-900/30">
     <div class="flex min-w-0 items-center gap-2">
       <!-- Pages with a trail (lists, forms) show it here - Home / Household
       profile / HH-00027 / Family members - each part a way back up. Other

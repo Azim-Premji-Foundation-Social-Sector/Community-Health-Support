@@ -1,0 +1,499 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "autoincrement",
+ "creation": "2026-12-22 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "basic_details_section",
+  "pcid",
+  "column_break_ipos_1",
+  "fmid",
+  "hhid",
+  "name1",
+  "gender",
+  "date_of_birth",
+  "age",
+  "phone_number",
+  "assessment_date_section",
+  "date",
+  "q1_section",
+  "concern_1",
+  "concern_2",
+  "concern_3",
+  "q2_section",
+  "pain",
+  "shortness_of_breath",
+  "weakness_or_lack_of_energy",
+  "nausea",
+  "vomiting",
+  "column_break_q2",
+  "poor_appetite",
+  "constipation",
+  "sore_or_dry_mouth",
+  "drowsiness",
+  "poor_mobility",
+  "other_symptoms_section",
+  "other_symptom_1",
+  "other_symptom_1_severity",
+  "other_symptom_2",
+  "other_symptom_2_severity",
+  "other_symptom_3",
+  "other_symptom_3_severity",
+  "q3_5_section",
+  "worried_about_illness",
+  "family_anxious_or_worried",
+  "felt_depressed",
+  "q6_8_section",
+  "felt_at_peace",
+  "able_to_share_feelings",
+  "had_enough_information",
+  "q9_section",
+  "practical_problems_addressed"
+ ],
+ "fields": [
+  {
+   "fieldname": "basic_details_section",
+   "fieldtype": "Section Break",
+   "label": "Basic Details"
+  },
+  {
+   "fieldname": "pcid",
+   "fieldtype": "Link",
+   "label": "PCID",
+   "options": "Palliative Care Initial Assessment Form",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_ipos_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fmid",
+   "fieldtype": "Data",
+   "label": "FMID",
+   "fetch_from": "pcid.fmid"
+  },
+  {
+   "fieldname": "hhid",
+   "fieldtype": "Data",
+   "label": "HHID",
+   "fetch_from": "pcid.hhid"
+  },
+  {
+   "fieldname": "name1",
+   "fieldtype": "Data",
+   "label": "Name",
+   "fetch_from": "pcid.name1"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Data",
+   "label": "Gender",
+   "fetch_from": "pcid.gender"
+  },
+  {
+   "fieldname": "date_of_birth",
+   "fieldtype": "Data",
+   "label": "Date of Birth",
+   "fetch_from": "pcid.date_of_birth"
+  },
+  {
+   "fieldname": "age",
+   "fieldtype": "Data",
+   "label": "Age",
+   "fetch_from": "pcid.age"
+  },
+  {
+   "fieldname": "phone_number",
+   "fieldtype": "Data",
+   "label": "Phone Number",
+   "fetch_from": "pcid.phonecontact_number"
+  },
+  {
+   "fieldname": "assessment_date_section",
+   "fieldtype": "Section Break",
+   "label": "Assessment Date"
+  },
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1,
+   "default": "Today",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "q1_section",
+   "fieldtype": "Section Break",
+   "label": "Q1. Main problems or concerns over the past week"
+  },
+  {
+   "fieldname": "concern_1",
+   "fieldtype": "Small Text",
+   "label": "1."
+  },
+  {
+   "fieldname": "concern_2",
+   "fieldtype": "Small Text",
+   "label": "2."
+  },
+  {
+   "fieldname": "concern_3",
+   "fieldtype": "Small Text",
+   "label": "3."
+  },
+  {
+   "fieldname": "q2_section",
+   "fieldtype": "Section Break",
+   "label": "Q2. How the patient has been affected by each symptom, over the past week"
+  },
+  {
+   "fieldname": "pain",
+   "fieldtype": "Select",
+   "label": "Pain",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "shortness_of_breath",
+   "fieldtype": "Select",
+   "label": "Shortness of breath",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "weakness_or_lack_of_energy",
+   "fieldtype": "Select",
+   "label": "Weakness or lack of energy",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "nausea",
+   "fieldtype": "Select",
+   "label": "Nausea (feeling like you are going to be sick)",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "vomiting",
+   "fieldtype": "Select",
+   "label": "Vomiting (being sick)",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "column_break_q2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "poor_appetite",
+   "fieldtype": "Select",
+   "label": "Poor appetite",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "constipation",
+   "fieldtype": "Select",
+   "label": "Constipation",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "sore_or_dry_mouth",
+   "fieldtype": "Select",
+   "label": "Sore or dry mouth",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "drowsiness",
+   "fieldtype": "Select",
+   "label": "Drowsiness",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "poor_mobility",
+   "fieldtype": "Select",
+   "label": "Poor mobility",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "other_symptoms_section",
+   "fieldtype": "Section Break",
+   "label": "Other symptoms (how each affected the patient, past week)"
+  },
+  {
+   "fieldname": "other_symptom_1",
+   "fieldtype": "Data",
+   "label": "Other symptom 1 - name"
+  },
+  {
+   "fieldname": "other_symptom_1_severity",
+   "fieldtype": "Select",
+   "label": "Other symptom 1 - severity",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "other_symptom_2",
+   "fieldtype": "Data",
+   "label": "Other symptom 2 - name"
+  },
+  {
+   "fieldname": "other_symptom_2_severity",
+   "fieldtype": "Select",
+   "label": "Other symptom 2 - severity",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "other_symptom_3",
+   "fieldtype": "Data",
+   "label": "Other symptom 3 - name"
+  },
+  {
+   "fieldname": "other_symptom_3_severity",
+   "fieldtype": "Select",
+   "label": "Other symptom 3 - severity",
+   "options": "\nNot at all\nSlightly\nModerately\nSeverely\nOverwhelmingly\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "q3_5_section",
+   "fieldtype": "Section Break",
+   "label": "Q3-Q5. Worry, family anxiety, depression (past week)"
+  },
+  {
+   "fieldname": "worried_about_illness",
+   "fieldtype": "Select",
+   "label": "Q3. Has s/he been feeling worried about his/her illness or treatment?",
+   "options": "\nNot at all\nOccasionally\nSometimes\nMost of the time\nAlways\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "family_anxious_or_worried",
+   "fieldtype": "Select",
+   "label": "Q4. Have any of his/her family or friends been anxious or worried about the patient?",
+   "options": "\nNot at all\nOccasionally\nSometimes\nMost of the time\nAlways\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "felt_depressed",
+   "fieldtype": "Select",
+   "label": "Q5. Do you think s/he felt depressed?",
+   "options": "\nNot at all\nOccasionally\nSometimes\nMost of the time\nAlways\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "q6_8_section",
+   "fieldtype": "Section Break",
+   "label": "Q6-Q8. Peace, sharing feelings, information (past week) - scale is reversed vs Q3-Q5, same as the source form"
+  },
+  {
+   "fieldname": "felt_at_peace",
+   "fieldtype": "Select",
+   "label": "Q6. Do you think s/he has felt at peace?",
+   "options": "\nAlways\nMost of the time\nSometimes\nOccasionally\nNot at all\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "able_to_share_feelings",
+   "fieldtype": "Select",
+   "label": "Q7. Has the patient been able to share how s/he is feeling with his/her family or friends as much as s/he wanted?",
+   "options": "\nAlways\nMost of the time\nSometimes\nOccasionally\nNot at all\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "had_enough_information",
+   "fieldtype": "Select",
+   "label": "Q8. Has the patient had as much information s/he wanted?",
+   "options": "\nAlways\nMost of the time\nSometimes\nOccasionally\nNot at all\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "q9_section",
+   "fieldtype": "Section Break",
+   "label": "Q9. Practical problems"
+  },
+  {
+   "fieldname": "practical_problems_addressed",
+   "fieldtype": "Select",
+   "label": "Have any practical problems resulting from his/her illness been addressed? (such as financial or personal)",
+   "options": "\nProblems addressed / No problems\nProblems mostly addressed\nProblems partly addressed\nProblems hardly addressed\nProblems not addressed\nCannot assess (e.g. unconscious)"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-22 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Common",
+ "name": "Palliative Care IPOS Form",
+ "naming_rule": "Autoincrement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Palliative Care Worker",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Palliative Care Docter",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CHW Health Worker",
+   "share": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Palliative Care Worker",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Palliative Care Docter",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CHW Health Worker",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CHW Nurse",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CHW Nurse",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Palliative Care Nurse",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Palliative Care Nurse",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Therapist",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Therapist",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Field Worker",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

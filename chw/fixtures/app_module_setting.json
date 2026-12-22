@@ -7,67 +7,92 @@
     "doctype_name": "Household profile",
     "icon": "house",
     "label": "Household profile",
-    "route": null
+    "route": null,
+    "section": "Household"
    },
    {
     "doctype_name": "Family members",
     "icon": "users",
     "label": "Family members",
-    "route": null
+    "route": null,
+    "section": "Household"
    },
    {
     "doctype_name": "Pregnancy Registration",
     "icon": "pregnant-woman",
     "label": "Pregnancy Registration",
-    "route": null
+    "route": null,
+    "section": "MCH"
    },
    {
     "doctype_name": "ANC Follow-up",
     "icon": "stethoscope",
     "label": "ANC Follow-up",
-    "route": null
+    "route": null,
+    "section": "MCH"
    },
    {
     "doctype_name": "Birth Registration",
     "icon": "clipboard-check",
     "label": "Birth Registration",
-    "route": null
+    "route": null,
+    "section": "MCH"
    },
    {
     "doctype_name": "PNC",
     "icon": "heart-pulse",
     "label": "PNC",
-    "route": null
-   },
-   {
-    "doctype_name": "Palliative Care Initial Assessment Form",
-    "icon": "hand-heart",
-    "label": "Palliative Care Initial Assessment Form",
-    "route": null
-   },
-   {
-    "doctype_name": "Palliative care followup",
-    "icon": "heart-handshake",
-    "label": "Palliative care followup",
-    "route": null
+    "route": null,
+    "section": "MCH"
    },
    {
     "doctype_name": "Postpartum Reg and Followup",
     "icon": "activity",
     "label": "Postpartum Reg and Followup",
-    "route": null
+    "route": null,
+    "section": "MCH"
    },
    {
     "doctype_name": "Preconception Reg and Followup",
     "icon": "calendar-check",
     "label": "Preconception Reg and Followup",
-    "route": null
+    "route": null,
+    "section": "MCH"
    },
    {
     "doctype_name": "Child 6w to 1 Year Reg and Followup",
     "icon": "baby",
     "label": "Child 6w to 1 Year Reg and Followup",
-    "route": null
+    "route": null,
+    "section": "MCH"
+   },
+   {
+    "doctype_name": "Palliative Care Initial Assessment Form",
+    "icon": "hand-heart",
+    "label": "Palliative Care Initial Assessment Form",
+    "route": null,
+    "section": "Palliative Care"
+   },
+   {
+    "doctype_name": "Palliative care followup",
+    "icon": "heart-handshake",
+    "label": "Palliative care followup",
+    "route": null,
+    "section": "Palliative Care"
+   },
+   {
+    "doctype_name": "Palliative Care AKPS Form",
+    "icon": "gauge",
+    "label": "Palliative Care AKPS Form",
+    "route": null,
+    "section": "Palliative Care"
+   },
+   {
+    "doctype_name": "Palliative Care IPOS Form",
+    "icon": "clipboard-list",
+    "label": "Palliative Care IPOS Form",
+    "route": null,
+    "section": "Palliative Care"
    }
   ],
   "enabled": 1,
@@ -134,6 +159,18 @@
     "doctype_name": "Palliative care followup",
     "icon": "heart-handshake",
     "label": "Palliative care followup",
+    "route": null
+   },
+   {
+    "doctype_name": "Palliative Care AKPS Form",
+    "icon": "gauge",
+    "label": "Palliative Care AKPS Form",
+    "route": null
+   },
+   {
+    "doctype_name": "Palliative Care IPOS Form",
+    "icon": "clipboard-list",
+    "label": "Palliative Care IPOS Form",
     "route": null
    }
   ],

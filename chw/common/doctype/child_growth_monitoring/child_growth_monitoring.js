@@ -91,8 +91,10 @@ function months_between(dob_str, date_str) {
 }
 
 function calculate_age(frm) {
+	// Age itself is a manual field now - age_in_months and care_stage (what
+	// the visit schedule/classification logic below actually uses) still
+	// come from Date of Birth.
 	if (!frm.doc.date_of_birth) {
-		frm.set_value("age", "");
 		frm.set_value("age_in_months", 0);
 		frm.set_value("care_stage", "");
 		return;
@@ -112,7 +114,6 @@ function calculate_age(frm) {
 	}
 
 	const age_in_months = months_between(frm.doc.date_of_birth, frappe.datetime.now_date());
-	frm.set_value("age", String(Math.floor(age_in_months / 12)));
 	frm.set_value("age_in_months", age_in_months);
 	frm.set_value("care_stage", get_care_stage(age_in_months));
 }

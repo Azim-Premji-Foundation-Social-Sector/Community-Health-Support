@@ -82,12 +82,10 @@
    "label": "Phone Number"
   },
   {
-   "description": "Auto-calculated from Date of Birth and refreshed daily, so it keeps advancing on the child's birthday without anyone opening this record.",
    "fieldname": "age",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Age (Years)",
-   "read_only": 1
+   "label": "Age (Years)"
   },
   {
    "fieldname": "age_in_months",

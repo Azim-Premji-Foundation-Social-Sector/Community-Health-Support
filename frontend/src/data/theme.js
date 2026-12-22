@@ -14,6 +14,10 @@ watchEffect(() => {
   document.documentElement.classList.toggle('dark', isDark)
   document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
   localStorage.setItem(STORAGE_KEY, currentTheme.value)
+  // The status bar / browser chrome colour (index.html's #app-theme-color)
+  // follows this app's own toggle, not the OS's prefers-color-scheme - a
+  // media-query pair would show the wrong one whenever they disagree.
+  document.getElementById('app-theme-color')?.setAttribute('content', isDark ? '#031530' : '#eef6f0')
 })
 
 export function toggleTheme() {

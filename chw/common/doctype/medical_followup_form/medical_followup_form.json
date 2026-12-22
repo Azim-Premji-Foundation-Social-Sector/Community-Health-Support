@@ -237,7 +237,7 @@
   },
   {
    "fieldname": "assessors_signature",
-   "fieldtype": "Attach Image",
+   "fieldtype": "Signature",
    "label": "Assessor's Signature"
   },
   {
@@ -273,7 +273,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-10-31 15:34:20.500137",
+ "modified": "2026-12-20 18:57:46.555838",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Medical Followup Form",

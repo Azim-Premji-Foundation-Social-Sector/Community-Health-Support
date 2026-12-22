@@ -146,8 +146,7 @@
    "fieldtype": "Select",
    "in_standard_filter": 1,
    "label": "Trimester at Registration",
-   "options": "\nFirst trimester\nSecond trimester\nThird trimester",
-   "read_only": 1
+   "options": "\nFirst trimester\nSecond trimester\nThird trimester"
   },
   {
    "fieldname": "column_break_tczd",

@@ -2,10 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover lets content paint under the notch/home-indicator
+    (MobileShell.vue and MobileNav.vue already pad back out with
+    env(safe-area-inset-*) - without this, those env() values are all 0px
+    and that padding silently does nothing). interactive-widget=resizes-
+    content makes the software keyboard shrink the layout on Android Chrome. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <link rel="icon" id="app-favicon" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <meta name="theme-color" content="#031530" />
+    <!-- This app picks light/dark itself (a toggle + localStorage, see
+    src/data/theme.js), not the OS setting - a media-query theme-color pair
+    would track the wrong one, so theme.js updates this tag's content
+    directly on toggle instead. -->
+    <meta id="app-theme-color" name="theme-color" content="#eef6f0" />
     <title>CHW</title>
   </head>
   <body>

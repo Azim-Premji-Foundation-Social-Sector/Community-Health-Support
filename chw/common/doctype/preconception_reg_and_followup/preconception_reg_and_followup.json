@@ -104,8 +104,7 @@
    "fetch_from": "fmid.age",
    "fieldname": "age",
    "fieldtype": "Data",
-   "label": "Age",
-   "read_only": 1
+   "label": "Age"
   },
   {
    "fetch_from": "fmid.occupation",

@@ -366,6 +366,7 @@ def get_app_modules():
                 'label': item.label or item.doctype_name,
                 'icon': item.icon or module_doc.icon or 'file-text',
                 'route': item.route or frappe.scrub(item.doctype_name).replace('_', '-'),
+                'section': item.section or '',
                 'links': _doctype_connection_links(item.doctype_name),
             }
             for item in (module_doc.doctypes or [])

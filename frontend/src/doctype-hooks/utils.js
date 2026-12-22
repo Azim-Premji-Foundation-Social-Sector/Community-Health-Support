@@ -123,6 +123,18 @@ export function isOpenUrgent(row) {
 // Red, bold text for the risk-alert fields ("Visit by 12-10-2026").
 export const RISK_ALERT_FIELD_CLASS = '[&_input]:!font-semibold [&_input]:!text-red-700 dark:[&_input]:!text-red-300'
 
+// Trimester at Registration, coloured by its own value instead of a flat
+// box - green (early) -> blue (mid) -> amber (nearing delivery), same
+// "trigger" selector DynamicField itself uses for a Select field's control.
+export const TRIMESTER_COLOR_CLASS = {
+  'First trimester':
+    '[&_[data-slot=trigger]]:!bg-green-50 [&_[data-slot=trigger]]:!font-semibold [&_[data-slot=trigger]]:!text-green-700 [&_[data-slot=trigger]]:!ring-green-300 dark:[&_[data-slot=trigger]]:!bg-green-950/40 dark:[&_[data-slot=trigger]]:!text-green-300',
+  'Second trimester':
+    '[&_[data-slot=trigger]]:!bg-blue-50 [&_[data-slot=trigger]]:!font-semibold [&_[data-slot=trigger]]:!text-blue-700 [&_[data-slot=trigger]]:!ring-blue-300 dark:[&_[data-slot=trigger]]:!bg-blue-950/40 dark:[&_[data-slot=trigger]]:!text-blue-300',
+  'Third trimester':
+    '[&_[data-slot=trigger]]:!bg-amber-50 [&_[data-slot=trigger]]:!font-semibold [&_[data-slot=trigger]]:!text-amber-700 [&_[data-slot=trigger]]:!ring-amber-300 dark:[&_[data-slot=trigger]]:!bg-amber-950/40 dark:[&_[data-slot=trigger]]:!text-amber-300',
+}
+
 // A server value cached per form session (e.g. a visit schedule master).
 export function cached(fn) {
   let promise = null

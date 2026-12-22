@@ -4,7 +4,7 @@
   </MobileShell>
   <div v-else class="flex h-screen bg-gray-50 dark:bg-gray-900">
     <AppSidebar />
-    <div class="flex min-w-0 flex-1 flex-col">
+    <div class="relative flex min-w-0 flex-1 flex-col">
       <TopNavbar />
       <!-- relative: frappe-ui's screen-reader "(required)" text on a mandatory
       label is position:absolute - without a positioned ancestor it escapes

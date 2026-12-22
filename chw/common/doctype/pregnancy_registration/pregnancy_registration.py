@@ -16,7 +16,6 @@ class PregnancyRegistration(Document):
 			self.estimated_date_of_delivery = add_days(self.lmp_date, 281)
 		self.calculate_pog()
 		self.calculate_trimester()
-		self.calculate_trimester_at_registration()
 		self.calculate_bmi()
 
 	def validate_family_member_is_woman(self):
@@ -45,9 +44,10 @@ class PregnancyRegistration(Document):
 	def calculate_trimester(self):
 		# Automatic only - no manual selection. Refreshed here on every save
 		# of this record, and separately kept fresh roughly monthly by
-		# ANCFollowup.sync_patient_condition_to_pregnancy (the same place
-		# high_risk already gets written back), since Pregnancy Registration
-		# itself may otherwise sit untouched for most of the pregnancy.
+		# ANCFollowup.refresh_pregnancy_pog_and_trimester, since Pregnancy
+		# Registration itself may otherwise sit untouched for most of the
+		# pregnancy. Trimester at Registration, right next to it, is now the
+		# manual one - reports read that one, not this one.
 		if not self.lmp_date:
 			self.trimester = ""
 			return
@@ -59,23 +59,6 @@ class PregnancyRegistration(Document):
 			self.trimester = "Second trimester"
 		else:
 			self.trimester = "Third trimester"
-
-	def calculate_trimester_at_registration(self):
-		# Same LMP -> weeks -> trimester math as calculate_trimester, but
-		# frozen at the moment she was first registered - set only on the
-		# very first save (is_new()), then never touched again, unlike
-		# Trimester above which keeps recalculating to "today" on every
-		# later save.
-		if not self.is_new() or not self.lmp_date:
-			return
-
-		weeks = (getdate(today()) - getdate(self.lmp_date)).days // 7
-		if weeks <= 13:
-			self.trimester_at_registration = "First trimester"
-		elif weeks <= 27:
-			self.trimester_at_registration = "Second trimester"
-		else:
-			self.trimester_at_registration = "Third trimester"
 
 	def calculate_bmi(self):
 		if not self.height or not self.weight:

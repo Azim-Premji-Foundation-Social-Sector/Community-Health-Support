@@ -47,9 +47,9 @@
 
     <ErrorMessage v-if="cardsError" :message="cardsError" />
 
-    <!-- Program cards: click opens that program's records. Same card as
-    Home and Work Orders; every program gets the one brand icon tile (the
-    icon itself tells them apart), so the page reads as one calm set. -->
+    <!-- Program cards: click opens that program's records. Same gradient
+    card shape as Home's forms; every program gets the one brand icon tile
+    (the icon itself tells them apart), so the page reads as one calm set. -->
     <section v-else>
       <div class="mb-3 flex items-center gap-3">
         <h2 :class="ui.SECTION_LABEL">{{ t('Overview') }}</h2>
@@ -57,12 +57,16 @@
       </div>
       <div :class="ui.STAT_GRID_4">
         <template v-if="cardsLoading && !cards.length">
-          <div v-for="i in 8" :key="i" :class="[ui.STAT_CARD, ui.STAT_CARD_BASIS_4]">
+          <div
+            v-for="i in 8"
+            :key="i"
+            :class="[ui.STAT_CARD_BASIS_4, 'flex min-h-[8.5rem] flex-col justify-between gap-2.5 rounded-xl border border-white/60 bg-gradient-to-br from-forest-50 to-navy-50 p-3.5 dark:border-white/5 dark:from-forest-900/30 dark:to-navy-900/30 sm:min-h-[10rem] sm:p-5']"
+          >
             <span class="flex w-full items-start justify-between gap-3">
-              <Skeleton width="60%" height="0.875rem" />
               <Skeleton width="2.25rem" height="2.25rem" />
+              <Skeleton width="3rem" height="2rem" />
             </span>
-            <Skeleton width="3rem" height="2rem" />
+            <Skeleton width="60%" height="0.875rem" />
             <Skeleton width="5.5rem" height="0.875rem" />
           </div>
         </template>
@@ -72,21 +76,20 @@
             :key="card.key"
             type="button"
             :class="[
-              ui.statCardAt(index),
               ui.STAT_CARD_BASIS_4,
-              'hover:!bg-forest-100 dark:hover:!bg-forest-800/40',
+              'group relative flex min-h-[8.5rem] flex-col justify-between gap-2.5 rounded-xl border border-white/60 bg-gradient-to-br from-forest-50 to-navy-50 p-3.5 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition duration-150 hover:-translate-y-0.5 hover:from-forest-100 hover:to-navy-100 hover:shadow-[0_6px_14px_rgba(16,24,40,0.1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-400 dark:border-white/5 dark:from-forest-900/30 dark:to-navy-900/30 dark:hover:from-forest-900/50 dark:hover:to-navy-900/50 sm:min-h-[10rem] sm:p-5',
               { 'opacity-60': cardsLoading },
             ]"
             @click="openDrilldown(card)"
           >
-            <span class="flex w-full items-start justify-between gap-2">
-              <span :class="ui.STAT_LABEL" :title="t(card.label)">{{ t(card.label) }}</span>
-              <span :class="ui.ICON_TILE">
+            <div class="flex items-start justify-between gap-2">
+              <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-forest-100 text-forest-700 dark:bg-forest-900/60 dark:text-forest-300 sm:h-10 sm:w-10">
                 <LucideIcon :name="card.icon || 'file-text'" class="h-[18px] w-[18px]" />
               </span>
-            </span>
-            <span :class="ui.statCountAt(index)">{{ formatNumber(card.count) }}</span>
-            <span :class="ui.STAT_CTA">
+              <span class="text-xl font-bold leading-none tabular-nums text-navy-900 dark:text-gray-100 sm:text-2xl">{{ formatNumber(card.count) }}</span>
+            </div>
+            <span class="line-clamp-2 text-sm font-medium leading-snug text-gray-700 dark:text-gray-300" :title="t(card.label)">{{ t(card.label) }}</span>
+            <span class="mt-auto flex items-center gap-1 text-xs font-semibold text-forest-700 dark:text-forest-300">
               {{ t('View records') }}
               <LucideIcon name="arrow-right" class="h-4 w-4 transition group-hover:translate-x-0.5" />
             </span>

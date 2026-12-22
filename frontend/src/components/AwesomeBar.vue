@@ -1,17 +1,17 @@
 <template>
   <div ref="boxRef" class="relative w-full max-w-lg">
     <div class="relative">
-      <FeatherIcon name="search" class="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+      <FeatherIcon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-forest-500 dark:text-forest-400" />
       <input
         ref="inputRef"
         v-model="query"
         type="text"
         :placeholder="t('Search or type a command')"
-        class="h-8 w-full rounded border border-gray-200 bg-gray-50 pl-8 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-gray-300 focus:outline-none focus:ring-1 focus:ring-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500"
+        class="h-9 w-full rounded-lg border border-forest-200/80 bg-white pl-9 pr-3 text-sm text-gray-900 shadow-sm transition placeholder:text-gray-400 hover:border-forest-300 focus:border-forest-400 focus:outline-none focus:ring-2 focus:ring-forest-400/30 dark:border-forest-800 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:hover:border-forest-700"
         @focus="open = true"
         @keydown.esc="open = false"
       />
-      <kbd class="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-gray-300 bg-white px-1 py-0.5 text-[10px] font-medium text-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-500 sm:block">
+      <kbd class="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-forest-200 bg-forest-50 px-1.5 py-0.5 text-[10px] font-semibold text-forest-700 dark:border-forest-800 dark:bg-forest-900/40 dark:text-forest-300 sm:block">
         {{ shortcutLabel }}
       </kbd>
     </div>

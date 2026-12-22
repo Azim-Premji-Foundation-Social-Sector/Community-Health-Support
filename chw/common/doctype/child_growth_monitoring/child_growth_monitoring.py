@@ -58,8 +58,10 @@ class ChildGrowthMonitoring(Document):
 			row.set_classification()
 
 	def calculate_age(self):
+		# Age itself is a manual field - only age_in_months and care_stage
+		# (the visit-schedule/classification logic below depends on these,
+		# not on Age) stay auto-computed from Date of Birth.
 		if not self.date_of_birth:
-			self.age = ""
 			self.age_in_months = 0
 			self.care_stage = ""
 			return
@@ -71,7 +73,6 @@ class ChildGrowthMonitoring(Document):
 			frappe.throw(_("Date of Birth cannot be in the future."))
 
 		delta = relativedelta(now, dob)
-		self.age = str(delta.years)
 		self.age_in_months = delta.years * 12 + delta.months
 		self.care_stage = get_care_stage(self.age_in_months)
 

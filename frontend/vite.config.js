@@ -45,9 +45,13 @@ export default defineConfig({
         scope: '/chw/',
         display: 'standalone',
         background_color: '#ffffff',
-        // The logo's navy (tailwind navy-900) - colours the installed app's
-        // title bar / Android status bar.
-        theme_color: '#031530',
+        // Matches the light-mode default in index.html's #app-theme-color
+        // meta tag (src/data/theme.js keeps that one in sync with the
+        // in-app theme toggle at runtime) - this manifest value only sets
+        // the installed app's title bar / Android status bar at install
+        // time, so it can't follow the toggle, but should start in step
+        // with it rather than always opening dark.
+        theme_color: '#eef6f0',
         // ?v=: Chrome keeps the icon it saved at install time and only
         // refreshes it when the icon address changes - bump this when the
         // logo changes, so installed copies pick up the new one.

@@ -39,29 +39,31 @@
 
       <ErrorMessage v-if="summaryError" :message="summaryError" />
 
-      <!-- Status cards - click one to open its visits in the popup. The
-      icon tiles keep their meaning colours (overdue red, completed green,
-      ...); everything else is the shared card look. -->
+      <!-- Status cards - click one to open its visits in the popup. Same
+      gradient card shape as Home's forms; the icon tile keeps its meaning
+      colour (overdue red, completed green, ...) since that colour carries
+      real status information, not just decoration. -->
       <div v-else class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         <button
           v-for="card in STATUS_CARDS"
           :key="card.key"
           type="button"
           :aria-pressed="filters.status === card.key"
-          :class="ui.statCardTone(card.tone)"
+          class="group relative flex min-h-[8.5rem] flex-col justify-between gap-2.5 rounded-xl border border-white/60 bg-gradient-to-br from-forest-50 to-navy-50 p-3.5 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition duration-150 hover:-translate-y-0.5 hover:from-forest-100 hover:to-navy-100 hover:shadow-[0_6px_14px_rgba(16,24,40,0.1)] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-400 dark:border-white/5 dark:from-forest-900/30 dark:to-navy-900/30 dark:hover:from-forest-900/50 dark:hover:to-navy-900/50 sm:min-h-[10rem] sm:p-5"
+          :class="{ 'ring-2 ring-forest-400': filters.status === card.key }"
           @click="openStatus(card.key)"
         >
-          <span class="flex w-full items-start justify-between gap-2">
-            <span :class="ui.STAT_LABEL">{{ t(card.label) }}</span>
-            <span :class="[ui.ICON_TILE_BASE, card.iconClass]">
+          <div class="flex items-start justify-between gap-2">
+            <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10" :class="card.iconClass">
               <LucideIcon :name="card.icon" class="h-[18px] w-[18px]" />
             </span>
-          </span>
-          <Skeleton v-if="summaryLoading && !summaryLoaded" width="3rem" height="2rem" />
-          <span v-else :class="ui.statCountTone(card.tone)">{{ summary[card.key] || 0 }}</span>
-          <span :class="ui.STAT_CTA">
+            <Skeleton v-if="summaryLoading && !summaryLoaded" width="3rem" height="2rem" />
+            <span v-else class="text-xl font-bold leading-none tabular-nums text-navy-900 dark:text-gray-100 sm:text-2xl">{{ summary[card.key] || 0 }}</span>
+          </div>
+          <span class="line-clamp-2 text-sm font-medium leading-snug text-gray-700 dark:text-gray-300">{{ t(card.label) }}</span>
+          <span class="mt-auto flex items-center gap-1 text-xs font-semibold text-forest-700 dark:text-forest-300">
             {{ t('View visits') }}
-            <LucideIcon name="arrow-right" class="h-4 w-4 transition group-hover:translate-x-0.5" />
+            <LucideIcon name="arrow-right" class="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
           </span>
         </button>
       </div>
