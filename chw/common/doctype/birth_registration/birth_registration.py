@@ -119,8 +119,13 @@ class BirthRegistration(Document):
 		})
 		try:
 			# A system step on behalf of whoever saved the birth - they may
-			# not hold create rights on Family members themselves.
-			member.insert(ignore_permissions=True)
+			# not hold create rights on Family members themselves. Relationship
+			# is left blank above whenever it can't be inferred (see
+			# baby_relationship) - ignore_mandatory so a site that has since
+			# made that field required (e.g. via Customize Form) doesn't block
+			# the baby's own record from being created at all; the CHW still
+			# fills it in by hand from the household, same as before.
+			member.insert(ignore_permissions=True, ignore_mandatory=True)
 		except Exception:
 			# The birth record itself is fine and must still save; the
 			# baby can be added by hand, and the reason is in the Error Log.

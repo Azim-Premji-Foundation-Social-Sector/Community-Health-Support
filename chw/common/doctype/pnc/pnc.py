@@ -62,10 +62,11 @@ class PNC(Document):
 
 	def calculate_baby_ages(self):
 		"""Each Volunteer Follow-up row's "baby's Current age" as of that
-		row's own visit date, not today - the point is how old the baby was
-		*at that visit*, same as every other age field in this app. Left
-		blank wherever the baby's date of birth or the row's own visit date
-		isn't known yet, same as Family members.age_detail."""
+		row's own visit date - how old the baby was *at that visit*, so a
+		later visit always shows more time elapsed than an earlier one, same
+		as every other age field in this app. Left blank wherever the baby's
+		date of birth or the row's own visit date isn't known yet, same as
+		Family members.age_detail."""
 		dob = self.baby_date_of_birth()
 		if not dob:
 			return
