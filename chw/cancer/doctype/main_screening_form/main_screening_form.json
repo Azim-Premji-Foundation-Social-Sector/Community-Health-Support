@@ -2,7 +2,8 @@
  "actions": [],
  "allow_bulk_edit": 1,
  "allow_rename": 1,
- "creation": "2026-11-06 12:27:40.257308",
+ "autoname": "format:PR-{#####}",
+ "creation": "2026-12-23 10:08:35.782633",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -17,6 +18,7 @@
   "consent_form",
   "consent_witness",
   "main_screening_form_section",
+  "hhid",
   "fmid",
   "date_of_examination",
   "name1",
@@ -42,6 +44,13 @@
   "outreach_clinic",
   "msf_sec_medical",
   "medical_history",
+  "height",
+  "weight",
+  "bmi",
+  "column_break_cnhr",
+  "any__history_of_surgery",
+  "any__history_of_allergy",
+  "any_other_complaints",
   "msf_sec_repro",
   "age_at_menarche",
   "when_did_you_have_your_last_menstruation_lmp",
@@ -57,15 +66,14 @@
   "age_at_first_child_birth",
   "age_at_last_child_birth",
   "breast_fed_how_many_months",
+  "have_you_ever_undergone_breast__cervix_screening_before",
+  "yes",
+  "if_yes",
   "msf_sec_habits",
   "habits",
   "habit_details",
   "msf_sec_history",
-  "have_you_ever_undergone_breast__cervix_screening_before",
-  "yes",
-  "if_yes",
   "family_history_of_cancer",
-  "msf_col_history",
   "willingness_for_participation",
   "completed_by",
   "tab_2_tab",
@@ -140,6 +148,7 @@
   "oral_screening_completed_note",
   "if__referral_for_cancerous_lesion",
   "if_no_is_chosen_then_screening_is_completed",
+  "column_break_oral_referral",
   "oral_finished",
   "oral_finished_on",
   "oral_finished_by",
@@ -206,6 +215,7 @@
    "fieldname": "consent_given",
    "fieldtype": "Select",
    "label": "Consent given",
+   "length": 40,
    "options": "\nYes\nNo",
    "reqd": 1
   },
@@ -222,6 +232,7 @@
    "fieldname": "consent_not_given_reason",
    "fieldtype": "Select",
    "label": "Reason consent not given",
+   "length": 40,
    "mandatory_depends_on": "eval:doc.consent_given==\"No\"",
    "options": "\nNot willing\nWants to discuss with family\nOthers"
   },
@@ -285,6 +296,7 @@
    "fieldname": "gender",
    "fieldtype": "Select",
    "label": "Gender",
+   "length": 40,
    "options": "\nMale\nFemale\nTransgender\nNot to specify\nOther"
   },
   {
@@ -329,10 +341,11 @@
    "label": "AlternateNo"
   },
   {
+   "fetch_from": "fmid.education",
    "fieldname": "education",
-   "fieldtype": "Select",
+   "fieldtype": "Data",
    "label": "Education",
-   "options": "Nil\nPrimary\nMiddle\nHigh School\nCollege\nNot known"
+   "length": 40
   },
   {
    "fetch_from": "fmid.occupation",
@@ -346,21 +359,25 @@
    "label": "Address"
   },
   {
+   "fetch_from": "fmid.door_no",
    "fieldname": "door_no",
    "fieldtype": "Data",
    "label": "Door No"
   },
   {
+   "fetch_from": "fmid.street_name",
    "fieldname": "street_name",
    "fieldtype": "Data",
    "label": "Street Name"
   },
   {
+   "fetch_from": "fmid.town__area",
    "fieldname": "town___area",
    "fieldtype": "Data",
    "label": "Town /  Area"
   },
   {
+   "fetch_from": "fmid.landmark_if_any",
    "fieldname": "landmark_if_any",
    "fieldtype": "Data",
    "label": "Landmark If any "
@@ -428,6 +445,7 @@
    "fieldname": "when_did_you_have_your_last_menstruation_lmp",
    "fieldtype": "Select",
    "label": "When did you have your last menstruation LMP",
+   "length": 40,
    "options": "\nLess than 12 months ago\nMore than 12 months ago\nSurgical Menopause"
   },
   {
@@ -436,6 +454,7 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Have you undergone surgical removal of the uterus",
+   "length": 40,
    "options": "\nYes\nNo"
   },
   {
@@ -443,6 +462,7 @@
    "fieldname": "abnormal_bleeding_per_vaginum",
    "fieldtype": "Select",
    "label": "Abnormal bleeding per vaginum",
+   "length": 40,
    "options": "\nNone\nPost Menopausal bleeding\nPost coital bleeding\nInter menstrual  bleeding\nDUB\nOthers"
   },
   {
@@ -450,6 +470,7 @@
    "fieldname": "are_you_currently_pregnant",
    "fieldtype": "Select",
    "label": "Are you currently pregnant",
+   "length": 40,
    "options": "\nYes\nNo"
   },
   {
@@ -457,6 +478,7 @@
    "fieldname": "method_of_contraception_ever_used",
    "fieldtype": "Select",
    "label": "Method of contraception ever used",
+   "length": 40,
    "options": "\nNil\nCondom\nPill\nIUCD\nTubectomy\nOthers"
   },
   {
@@ -471,6 +493,7 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Hormonal Therapy, how long",
+   "length": 40,
    "options": "\nNil\n< 6 months\n6-12 months\n1-2 yrs\n> 2 yrs"
   },
   {
@@ -506,6 +529,7 @@
    "fieldname": "breast_fed_how_many_months",
    "fieldtype": "Select",
    "label": "Breast Fed, how many months",
+   "length": 40,
    "options": "\nNil\n< 6 months\n6-12 months\n> 12 months"
   },
   {
@@ -535,6 +559,7 @@
    "fieldname": "have_you_ever_undergone_breast__cervix_screening_before",
    "fieldtype": "Select",
    "label": "Have you ever undergone Breast / Cervix screening before",
+   "length": 40,
    "options": "\nYes\nNo\nNot Known"
   },
   {
@@ -542,6 +567,7 @@
    "fieldname": "yes",
    "fieldtype": "Select",
    "label": "If Yes",
+   "length": 40,
    "options": "\nBreast\nCervix\nBoth"
   },
   {
@@ -555,16 +581,14 @@
    "fieldname": "family_history_of_cancer",
    "fieldtype": "Select",
    "label": "Family History of Cancer",
+   "length": 40,
    "options": "\nYes\nNo\nNot Known"
-  },
-  {
-   "fieldname": "msf_col_history",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "willingness_for_participation",
    "fieldtype": "Select",
    "label": "Willingness for participation",
+   "length": 40,
    "options": "\nYes\nNo"
   },
   {
@@ -583,14 +607,15 @@
   {
    "fieldname": "test_section",
    "fieldtype": "Section Break",
-   "label": "Oral Screening – Questionnaire"
+   "label": "Oral Screening \u2013 Questionnaire"
   },
   {
    "fieldname": "oral_examination",
    "fieldtype": "Select",
    "label": "Oral Examination",
-   "options": "\nYes\nNo\nNot now",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\"",
+   "options": "\nYes\nNo\nNot now"
   },
   {
    "depends_on": "eval:doc.oral_examination==\"Yes\"",
@@ -601,103 +626,96 @@
    "fieldname": "tobacco_user",
    "fieldtype": "Select",
    "label": "Tobacco User",
+   "length": 40,
    "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.oral_examination==\"Yes\"",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "\nYes\nNo"
   },
   {
    "fieldname": "symptoms",
    "fieldtype": "Select",
    "label": "Symptoms",
+   "length": 40,
    "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.oral_examination==\"Yes\"",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "\nYes\nNo"
   },
   {
    "default": "0",
    "depends_on": "eval:doc.symptoms==\"Yes\"",
    "fieldname": "symptom_ulcer_in_the_mouth",
    "fieldtype": "Check",
-   "label": "Ulcer in the mouth",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Ulcer in the mouth"
   },
   {
    "default": "0",
    "depends_on": "eval:doc.symptoms==\"Yes\"",
    "fieldname": "symptom_swelling_neck_oral_cavity",
    "fieldtype": "Check",
-   "label": "Swelling – neck/oral cavity",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Swelling \u2013 neck/oral cavity"
   },
   {
    "default": "0",
    "depends_on": "eval:doc.symptoms==\"Yes\"",
    "fieldname": "symptom_difficulty_in_swallowing",
    "fieldtype": "Check",
-   "label": "Difficulty in swallowing",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Difficulty in swallowing"
   },
   {
    "default": "0",
    "depends_on": "eval:doc.symptoms==\"Yes\"",
    "fieldname": "symptom_change_in_voice",
    "fieldtype": "Check",
-   "label": "Change in voice",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Change in voice"
   },
   {
    "default": "0",
    "depends_on": "eval:doc.symptoms==\"Yes\"",
    "fieldname": "symptom_sharp_teeth_denture",
    "fieldtype": "Check",
-   "label": "Sharp teeth / denture",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Sharp teeth / denture"
   },
   {
    "depends_on": "eval:doc.symptoms==\"Yes\" && doc.symptom_sharp_teeth_denture",
    "fieldname": "sharp_teeth_denture_details",
    "fieldtype": "Data",
-   "label": "Sharp teeth / denture details",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Sharp teeth / denture details"
   },
   {
    "default": "0",
    "depends_on": "eval:doc.symptoms==\"Yes\"",
    "fieldname": "symptom_others",
    "fieldtype": "Check",
-   "label": "Others",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Others"
   },
   {
    "depends_on": "eval:doc.symptoms==\"Yes\" && doc.symptom_others",
    "fieldname": "symptom_others_details",
    "fieldtype": "Data",
-   "label": "Other symptoms",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Other symptoms"
   },
   {
    "fieldname": "yesoral",
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Symptoms (old single choice)",
-   "options": "Ulcer in the mouth\nSwelling – neck/oral cavity\nDifficulty in swallowing\nChange in voice\nSharp teeth/ denture if yes (a open field to enter details)\nOthers",
+   "length": 80,
+   "options": "Ulcer in the mouth\nSwelling \u2013 neck/oral cavity\nDifficulty in swallowing\nChange in voice\nSharp teeth/ denture if yes (a open field to enter details)\nOthers",
    "read_only": 1
   },
   {
    "fieldname": "dental_hygiene",
    "fieldtype": "Select",
    "label": "Dental Hygiene",
+   "length": 40,
    "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.oral_examination==\"Yes\"",
-   "options": "\nGood\nPoor",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "\nGood\nPoor"
   },
   {
    "fieldname": "clinical_findings",
    "fieldtype": "Select",
    "label": "Clinical Findings",
+   "length": 40,
    "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.oral_examination==\"Yes\"",
-   "options": "\nI. Normal\nII. Oral malignant potential disease\nIII. Benign Lesion\nIV. Cancerous Lesion\nV. Significant Cervical Nodes",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "\nI. Normal\nII. Oral malignant potential disease\nIII. Benign Lesion\nIV. Cancerous Lesion\nV. Significant Cervical Nodes"
   },
   {
    "depends_on": "eval:doc.oral_examination==\"Yes\" && doc.clinical_findings==\"II. Oral malignant potential disease\"",
@@ -709,91 +727,88 @@
    "fieldname": "leukoplakia",
    "fieldtype": "Select",
    "label": "Leukoplakia ",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.leukoplakia==\"Yes\"",
    "fieldname": "if_site",
    "fieldtype": "Link",
    "label": "Site",
-   "options": "Site",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "Site"
   },
   {
    "depends_on": "eval:doc.leukoplakia==\"Yes\"",
    "fieldname": "if_size",
    "fieldtype": "Data",
-   "label": "Size",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Size"
   },
   {
    "depends_on": "eval:doc.leukoplakia==\"Yes\"",
    "fieldname": "if_leukoplakia__is_yes",
    "fieldtype": "Select",
    "label": "Single or multiple lesion",
-   "options": "\nSingle lesion\nMultiple lesion",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nSingle lesion\nMultiple lesion"
   },
   {
    "depends_on": "eval:doc.leukoplakia==\"Yes\" && doc.if_leukoplakia__is_yes==\"Single lesion\"",
    "fieldname": "if_single_lesion",
    "fieldtype": "Select",
    "label": "Single lesion",
-   "options": "\nHomogenous\nHeterogenous",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nHomogenous\nHeterogenous"
   },
   {
    "depends_on": "eval:doc.leukoplakia==\"Yes\" && doc.if_leukoplakia__is_yes==\"Single lesion\" && doc.if_single_lesion==\"Heterogenous\"",
    "fieldname": "if_heterogenous",
    "fieldtype": "Select",
    "label": "Heterogenous (single lesion)",
-   "options": "\nNodular\nVerrucous\nErythro- Leukoplakia",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nNodular\nVerrucous\nErythro- Leukoplakia"
   },
   {
    "depends_on": "eval:doc.leukoplakia==\"Yes\" && doc.if_leukoplakia__is_yes==\"Multiple lesion\"",
    "fieldname": "if_multiple_lesion",
    "fieldtype": "Select",
    "label": "Multiple lesion",
-   "options": "\nHomogenous\nHeterogenous",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nHomogenous\nHeterogenous"
   },
   {
    "depends_on": "eval:doc.leukoplakia==\"Yes\" && doc.if_leukoplakia__is_yes==\"Multiple lesion\" && doc.if_multiple_lesion==\"Heterogenous\"",
    "fieldname": "if_hetro",
    "fieldtype": "Select",
    "label": "Heterogenous (multiple lesion)",
-   "options": "\nNodular\nVerrucous\nErythro- Leukoplakia",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nNodular\nVerrucous\nErythro- Leukoplakia"
   },
   {
    "fieldname": "erthyroplakia",
    "fieldtype": "Select",
    "label": "Erythroplakia",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.erthyroplakia==\"Yes\"",
    "fieldname": "if_site_copy",
    "fieldtype": "Link",
    "label": "Site",
-   "options": "Site",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "Site"
   },
   {
    "depends_on": "eval:doc.erthyroplakia==\"Yes\"",
    "fieldname": "if_size_copy",
    "fieldtype": "Data",
-   "label": "Size",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Size"
   },
   {
    "fieldname": "if_erthyroplakia_yes",
    "fieldtype": "Select",
    "hidden": 1,
    "label": "If Erthyroplakia Yes",
+   "length": 40,
    "options": "\nSite\nSize",
    "read_only": 1
   },
@@ -805,44 +820,43 @@
    "fieldname": "oral_submucous_fibrosis",
    "fieldtype": "Select",
    "label": "Oral submucous fibrosis",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.oral_submucous_fibrosis==\"Yes\"",
    "fieldname": "if_oral_submucous_fibrosis_yes",
    "fieldtype": "Select",
    "label": "Severity",
-   "options": "\nMild\nModerate\nSevere",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nMild\nModerate\nSevere"
   },
   {
    "fieldname": "non_healing_ulcer",
    "fieldtype": "Select",
    "label": "Non-healing ulcer",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.non_healing_ulcer==\"Yes\"",
    "fieldname": "if_site_copy_copy",
    "fieldtype": "Link",
    "label": "Site",
-   "options": "Site",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "Site"
   },
   {
    "depends_on": "eval:doc.non_healing_ulcer==\"Yes\"",
    "fieldname": "if_size_copy_copy",
    "fieldtype": "Data",
-   "label": "Size",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Size"
   },
   {
    "fieldname": "if_non_healing_ulcer_yes",
    "fieldtype": "Select",
    "hidden": 1,
    "label": "If Non healing ulcer Yes",
+   "length": 40,
    "options": "\nSite\nSize",
    "read_only": 1
   },
@@ -850,52 +864,49 @@
    "fieldname": "smoker_palate",
    "fieldtype": "Select",
    "label": "Smoker's palate",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "fieldname": "lichen_planus",
    "fieldtype": "Select",
    "label": "Lichen planus",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.lichen_planus==\"Yes\"",
    "fieldname": "if_lichen_planus_yes",
    "fieldtype": "Link",
    "label": "Site",
-   "options": "Site",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "Site"
   },
   {
    "fieldname": "oral_lichenoid_reaction",
    "fieldtype": "Select",
    "label": "Oral lichenoid reaction",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.oral_lichenoid_reaction==\"Yes\"",
    "fieldname": "if_oral_lichenoid_reaction_yes",
    "fieldtype": "Link",
    "label": "Site",
-   "options": "Site",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "Site"
   },
   {
    "fieldname": "others",
    "fieldtype": "Select",
    "label": "Others",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.others==\"Yes\"",
    "fieldname": "if_others",
    "fieldtype": "Data",
-   "label": "Details",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Details"
   },
   {
    "depends_on": "eval:doc.oral_examination==\"Yes\" && doc.clinical_findings==\"III. Benign Lesion\"",
@@ -907,51 +918,49 @@
    "fieldname": "melanoplakia",
    "fieldtype": "Select",
    "label": "Melanoplakia",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "fieldname": "nodule",
    "fieldtype": "Select",
    "label": "Nodule",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.nodule==\"Yes\"",
    "fieldname": "if_nodule_yes",
    "fieldtype": "Link",
    "label": "Site",
-   "options": "Site",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "Site"
   },
   {
    "fieldname": "ulcer",
    "fieldtype": "Select",
    "label": "Ulcer",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.ulcer==\"Yes\"",
    "fieldname": "site_ulcer",
    "fieldtype": "Link",
    "label": "Site",
-   "options": "Site",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "Site"
   },
   {
    "depends_on": "eval:doc.ulcer==\"Yes\"",
    "fieldname": "size_ulcer",
    "fieldtype": "Data",
-   "label": "Size",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Size"
   },
   {
    "fieldname": "if_ulcer",
    "fieldtype": "Select",
    "hidden": 1,
    "label": "If Ulcer",
+   "length": 40,
    "options": "\nSite\nSize",
    "read_only": 1
   },
@@ -963,30 +972,28 @@
    "fieldname": "tobacco_pouch_keratosis",
    "fieldtype": "Select",
    "label": "Tobacco pouch keratosis",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.tobacco_pouch_keratosis==\"Yes\"",
    "fieldname": "if_tobacco_pouch_keratosi_yes",
    "fieldtype": "Link",
    "label": "Site",
-   "options": "Site",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "Site"
   },
   {
    "fieldname": "other",
    "fieldtype": "Select",
    "label": "Others",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.other==\"Yes\"",
    "fieldname": "others_o",
    "fieldtype": "Data",
-   "label": "Details",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Details"
   },
   {
    "depends_on": "eval:doc.oral_examination==\"Yes\" && doc.clinical_findings==\"IV. Cancerous Lesion\"",
@@ -998,36 +1005,34 @@
    "fieldname": "cancerous_lesion",
    "fieldtype": "Select",
    "label": "Cancerous lesion",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.cancerous_lesion==\"Yes\"",
    "fieldname": "site_can",
    "fieldtype": "Link",
    "label": "Site",
-   "options": "Site",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "Site"
   },
   {
    "depends_on": "eval:doc.cancerous_lesion==\"Yes\"",
    "fieldname": "if_size_ca",
    "fieldtype": "Data",
-   "label": "Size",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Size"
   },
   {
    "depends_on": "eval:doc.cancerous_lesion==\"Yes\"",
    "fieldname": "appearance",
    "fieldtype": "Data",
-   "label": "Appearance",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "label": "Appearance"
   },
   {
    "fieldname": "if_cancerous_lesion_yes",
    "fieldtype": "Select",
    "hidden": 1,
    "label": "If Cancerous lesion Yes",
+   "length": 40,
    "options": "\nSite\nSize\nAppearance",
    "read_only": 1
   },
@@ -1042,11 +1047,10 @@
    "fieldname": "significant_cervical_nodes",
    "fieldtype": "Select",
    "label": "Significant cervical nodes",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "length": 40,
+   "options": "\nYes\nNo"
   },
   {
-   "depends_on": "eval:doc.oral_examination==\"Yes\" || doc.oral_examination==\"No\"",
    "fieldname": "oral_referral_section",
    "fieldtype": "Section Break",
    "label": "Referral"
@@ -1056,9 +1060,9 @@
    "fieldname": "refferal",
    "fieldtype": "Select",
    "label": "Referral",
+   "length": 40,
    "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.oral_examination==\"Yes\"",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.oral_examination==\"Yes\" && doc.refferal==\"Yes\"",
@@ -1066,9 +1070,9 @@
    "fieldname": "if_refferal_yes",
    "fieldtype": "Select",
    "label": "Referred for",
+   "length": 80,
    "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.oral_examination==\"Yes\" && doc.refferal==\"Yes\"",
-   "options": "\nTCC\nReferral for Oral Malignant Potential Disease\nReferral for Cancerous lesion",
-   "read_only_depends_on": "eval:doc.oral_finished"
+   "options": "\nTCC\nReferral for Oral Malignant Potential Disease\nReferral for Cancerous lesion"
   },
   {
    "depends_on": "eval:doc.oral_examination==\"Yes\" && doc.refferal==\"Yes\"",
@@ -1089,6 +1093,7 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "If  Referral for Cancerous lesion",
+   "length": 80,
    "options": "\nThis is a single select option\nChoosing this will move patient to clinical evaluation",
    "read_only": 1
   },
@@ -1097,16 +1102,20 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "If No is chosen, then screening is completed",
+   "length": 80,
    "options": "Patient will NOT move to clinical evaluation",
    "read_only": 1
   },
   {
+   "fieldname": "column_break_oral_referral",
+   "fieldtype": "Column Break"
+  },
+  {
    "default": "0",
-   "description": "Can be ticked once every required question is answered and nothing is \"Not now\". After finishing, this screening is locked; a Program Coordinator can untick it to make changes.",
+   "description": "Can be ticked once every required question is answered and nothing is \"Not now\". A finished screening can still be edited; every save is checked again, and unticking this keeps it as a draft.",
    "fieldname": "oral_finished",
    "fieldtype": "Check",
-   "label": "Finish oral screening",
-   "read_only_depends_on": "eval:!doc.oral_finished && !(doc.oral_examination==\"No\" || (doc.oral_examination==\"Yes\" && doc.tobacco_user && doc.symptoms && doc.dental_hygiene && doc.clinical_findings && doc.refferal && (doc.refferal!=\"Yes\" || doc.if_refferal_yes)))"
+   "label": "Finish oral screening"
   },
   {
    "depends_on": "eval:doc.oral_finished",
@@ -1131,7 +1140,7 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.oral_finished || [\"No\",\"Not now\"].includes(doc.oral_examination) || doc.breast_finished)",
+   "depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\"",
    "fieldname": "breast_screening__questionnaire_tab",
    "fieldtype": "Tab Break",
    "label": "Breast Screening  Questionnaire"
@@ -1139,7 +1148,7 @@
   {
    "fieldname": "breast_screening_section",
    "fieldtype": "Section Break",
-   "label": "Breast Screening – Questionnaire"
+   "label": "Breast Screening \u2013 Questionnaire"
   },
   {
    "description": "\"Not now\" keeps the breast screening pending until Yes or No is marked.",
@@ -1147,44 +1156,43 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Symptoms",
-   "options": "\nYes\nNo\nNot now",
-   "read_only_depends_on": "eval:doc.breast_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\"",
+   "options": "\nYes\nNo\nNot now"
   },
   {
    "depends_on": "eval:[\"Yes\",\"No\"].includes(doc.breast_symptoms)",
    "fieldname": "right_breast_on_palpation",
    "fieldtype": "Table MultiSelect",
    "label": "Right Breast on palpation",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.oral_finished || [\"No\",\"Not now\"].includes(doc.oral_examination) || doc.breast_finished) && ([\"Yes\",\"No\"].includes(doc.breast_symptoms))",
-   "options": "Breast Palpation Child",
-   "read_only_depends_on": "eval:doc.breast_finished"
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && [\"Yes\",\"No\"].includes(doc.breast_symptoms)",
+   "options": "Breast Palpation Child"
   },
   {
    "depends_on": "eval:[\"Yes\",\"No\"].includes(doc.breast_symptoms)",
    "fieldname": "left_breast_on_palpation",
    "fieldtype": "Table MultiSelect",
    "label": "Left Breast on palpation",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.oral_finished || [\"No\",\"Not now\"].includes(doc.oral_examination) || doc.breast_finished) && ([\"Yes\",\"No\"].includes(doc.breast_symptoms))",
-   "options": "Breast Palpation Child",
-   "read_only_depends_on": "eval:doc.breast_finished"
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && [\"Yes\",\"No\"].includes(doc.breast_symptoms)",
+   "options": "Breast Palpation Child"
   },
   {
    "depends_on": "eval:[\"Yes\",\"No\"].includes(doc.breast_symptoms)",
    "fieldname": "breast_nipple_discharge",
    "fieldtype": "Select",
    "label": "Nipple Discharge",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.oral_finished || [\"No\",\"Not now\"].includes(doc.oral_examination) || doc.breast_finished) && ([\"Yes\",\"No\"].includes(doc.breast_symptoms))",
-   "options": "\nYes for right breast\nYes for left breast\nYes for both breasts\nNo for both breasts",
-   "read_only_depends_on": "eval:doc.breast_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && [\"Yes\",\"No\"].includes(doc.breast_symptoms)",
+   "options": "\nYes for right breast\nYes for left breast\nYes for both breasts\nNo for both breasts"
   },
   {
    "depends_on": "eval:doc.breast_nipple_discharge",
    "fieldname": "breast_referral",
    "fieldtype": "Select",
    "label": "Referral",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.oral_finished || [\"No\",\"Not now\"].includes(doc.oral_examination) || doc.breast_finished) && (doc.breast_nipple_discharge)",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.breast_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && [\"Yes\",\"No\"].includes(doc.breast_symptoms)",
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.breast_referral==\"Yes\"",
@@ -1192,20 +1200,19 @@
    "fieldname": "breast_referred_for",
    "fieldtype": "Table MultiSelect",
    "label": "Referred for",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.oral_finished || [\"No\",\"Not now\"].includes(doc.oral_examination) || doc.breast_finished) && (doc.breast_referral==\"Yes\")",
-   "options": "Breast Referral Child",
-   "read_only_depends_on": "eval:doc.breast_finished"
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && [\"Yes\",\"No\"].includes(doc.breast_symptoms) && doc.breast_referral==\"Yes\"",
+   "options": "Breast Referral Child"
   },
   {
    "fieldname": "column_break_breast",
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.breast_referral==\"Yes\"",
    "fieldname": "breast_referral_note",
    "fieldtype": "HTML",
-   "depends_on": "eval:doc.breast_referral==\"Yes\"",
-   "options": "<p><b>Patient will move to Clinical Evaluation.</b></p>",
-   "label": "Moves to Clinical Evaluation"
+   "label": "Moves to Clinical Evaluation",
+   "options": "<p><b>Patient will move to Clinical Evaluation.</b></p>"
   },
   {
    "depends_on": "eval:doc.breast_referral==\"No\"",
@@ -1218,8 +1225,7 @@
    "default": "0",
    "fieldname": "breast_finished",
    "fieldtype": "Check",
-   "label": "Finish breast screening",
-   "read_only_depends_on": "eval:!doc.breast_finished && !([\"Yes\",\"No\"].includes(doc.breast_symptoms) && (doc.right_breast_on_palpation||[]).length && (doc.left_breast_on_palpation||[]).length && doc.breast_nipple_discharge && doc.breast_referral && (doc.breast_referral!=\"Yes\" || (doc.breast_referred_for||[]).length))"
+   "label": "Finish breast screening"
   },
   {
    "depends_on": "eval:doc.breast_finished",
@@ -1243,7 +1249,7 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished)",
+   "depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\"",
    "fieldname": "cervical_screening_questionnaire_tab",
    "fieldtype": "Tab Break",
    "label": "Cervical Screening Questionnaire"
@@ -1251,118 +1257,113 @@
   {
    "fieldname": "cervical_screening_section",
    "fieldtype": "Section Break",
-   "label": "Cervical Screening – Questionnaire"
+   "label": "Cervical Screening \u2013 Questionnaire"
   },
   {
    "fieldname": "cervical_screening",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Cervical Screening",
-   "options": "\nDone\nNot Done\nNot now",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\"",
+   "options": "\nDone\nNot Done\nNot now"
   },
   {
    "depends_on": "eval:[\"Not Done\",\"Not now\"].includes(doc.cervical_screening)",
    "fieldname": "cervical_not_done_reason",
    "fieldtype": "Select",
    "label": "Reason",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Not Done\")",
-   "options": "\nPatient in periods\nNot willing\nPost Hysterectomy\nOthers",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Not Done\"",
+   "options": "\nPatient in periods\nNot willing\nPost Hysterectomy\nOthers"
   },
   {
    "depends_on": "eval:[\"Not Done\",\"Not now\"].includes(doc.cervical_screening)",
    "description": "Date to re-enter cervical screening",
    "fieldname": "cervical_reenter_date",
    "fieldtype": "Date",
-   "label": "Re-enter Date",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "label": "Re-enter Date"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\"",
    "fieldname": "cervical_symptoms",
    "fieldtype": "Select",
    "label": "Symptoms",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\")",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\"",
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_symptoms",
    "fieldname": "cervical_abnormal_bleeding",
    "fieldtype": "Select",
    "label": "Abnormal bleeding per vaginum",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cervical_symptoms)",
-   "options": "\nNone\nPost Menopausal bleeding\nPost coital bleeding\nInter menstrual bleeding\nDUB\nOthers",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\"",
+   "options": "\nNone\nPost Menopausal bleeding\nPost coital bleeding\nInter menstrual bleeding\nDUB\nOthers"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_abnormal_bleeding==\"Others\"",
    "fieldname": "cervical_abnormal_bleeding_other",
    "fieldtype": "Data",
    "label": "Others (Specify)",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cervical_abnormal_bleeding==\"Others\")",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\" && doc.cervical_abnormal_bleeding==\"Others\""
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_abnormal_bleeding",
    "fieldname": "cervical_visual_inspection",
    "fieldtype": "Select",
    "label": "Visual Inspection",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cervical_abnormal_bleeding)",
-   "options": "\nYes\nNo\nNot now\nNot seen\nHysterectomy",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\"",
+   "options": "\nYes\nNo\nNot now\nNot seen\nHysterectomy"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection==\"Yes\"",
    "fieldname": "cervical_visual_inspection_findings",
    "fieldtype": "Table MultiSelect",
    "label": "Visual Inspection Findings",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection==\"Yes\")",
-   "options": "Cervix Visual Finding Child",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection==\"Yes\"",
+   "options": "Cervix Visual Finding Child"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection",
    "fieldname": "hr_hpv_dna",
    "fieldtype": "Select",
    "label": "HR-HPV DNA",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection)",
-   "options": "\nYes\nNo\nNot now",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\"",
+   "options": "\nYes\nNo\nNot now"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.hr_hpv_dna==\"Yes\"",
    "fieldname": "hr_hpv_dna_report_date",
    "fieldtype": "Date",
    "label": "HR-HPV DNA Report Date",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.hr_hpv_dna==\"Yes\")",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\" && doc.hr_hpv_dna==\"Yes\""
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.hr_hpv_dna==\"Yes\"",
    "fieldname": "hr_hpv_dna_result",
    "fieldtype": "Table MultiSelect",
    "label": "HR-HPV DNA Result",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.hr_hpv_dna==\"Yes\")",
-   "options": "HPV DNA Result Child",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\" && doc.hr_hpv_dna==\"Yes\"",
+   "options": "HPV DNA Result Child"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.hr_hpv_dna==\"Yes\"",
    "fieldname": "hr_hpv_dna_report",
    "fieldtype": "Select",
    "label": "HR-HPV DNA Report",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.hr_hpv_dna==\"Yes\")",
-   "options": "\nPositive\nNegative\nInvalid\nOthers",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\" && doc.hr_hpv_dna==\"Yes\"",
+   "options": "\nPositive\nNegative\nInvalid\nOthers"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.hr_hpv_dna==\"Yes\" && doc.hr_hpv_dna_report==\"Positive\"",
    "fieldname": "hr_hpv_genotype",
    "fieldtype": "Data",
-   "label": "Genotype",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "label": "Genotype"
   },
   {
    "fieldname": "column_break_cervical",
@@ -1373,61 +1374,59 @@
    "fieldname": "cytology",
    "fieldtype": "Select",
    "label": "Cytology",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection)",
-   "options": "\nYes\nNo\nNot now",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\"",
+   "options": "\nYes\nNo\nNot now"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cytology==\"Yes\"",
    "fieldname": "cytology_report_date",
    "fieldtype": "Date",
    "label": "Cytology Report Date",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cytology==\"Yes\")",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\" && doc.cytology==\"Yes\""
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cytology==\"Yes\"",
    "fieldname": "cytology_report",
    "fieldtype": "Select",
    "label": "Cytology Report",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cytology==\"Yes\")",
-   "options": "\nNILM\nASC-US\nLSIL\nASC-H\nHSIL\nAGC\nSquamous cell carcinoma\nUnsatisfactory\nOthers",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\" && doc.cytology==\"Yes\"",
+   "options": "\nNILM\nASC-US\nLSIL\nASC-H\nHSIL\nAGC\nSquamous cell carcinoma\nUnsatisfactory\nOthers"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection",
    "fieldname": "visual_test",
    "fieldtype": "Select",
    "label": "Visual Test",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection)",
-   "options": "\nYes\nNo\nNot now",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\"",
+   "options": "\nYes\nNo\nNot now"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.visual_test==\"Yes\"",
    "fieldname": "visual_test_report_date",
    "fieldtype": "Date",
    "label": "Visual Test Report Date",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.visual_test==\"Yes\")",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\" && doc.visual_test==\"Yes\""
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.visual_test==\"Yes\"",
    "fieldname": "visual_test_report",
    "fieldtype": "Select",
    "label": "Visual Test Report",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.visual_test==\"Yes\")",
-   "options": "\nPositive\nNegative\nInconclusive",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\" && doc.visual_test==\"Yes\"",
+   "options": "\nPositive\nNegative\nInconclusive"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection && doc.hr_hpv_dna && doc.cytology && doc.visual_test",
    "fieldname": "cervical_referral",
    "fieldtype": "Select",
    "label": "Referral",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection && doc.hr_hpv_dna && doc.cytology && doc.visual_test)",
-   "options": "\nYes\nNo",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "length": 40,
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\"",
+   "options": "\nYes\nNo"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_referral==\"Yes\"",
@@ -1435,16 +1434,15 @@
    "fieldname": "cervical_referred_for",
    "fieldtype": "Table MultiSelect",
    "label": "Referred for",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished) && (doc.cervical_screening==\"Done\" && doc.cervical_referral==\"Yes\")",
-   "options": "Cervical Referral Child",
-   "read_only_depends_on": "eval:doc.cervical_finished"
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && doc.cervical_screening==\"Done\" && doc.cervical_referral==\"Yes\"",
+   "options": "Cervical Referral Child"
   },
   {
+   "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_referral==\"Yes\"",
    "fieldname": "cervical_referral_note",
    "fieldtype": "HTML",
-   "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_referral==\"Yes\"",
-   "options": "<p><b>Patient will move to Clinical Evaluation.</b></p>",
-   "label": "Moves to Clinical Evaluation"
+   "label": "Moves to Clinical Evaluation",
+   "options": "<p><b>Patient will move to Clinical Evaluation.</b></p>"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_referral==\"No\"",
@@ -1457,8 +1455,7 @@
    "default": "0",
    "fieldname": "cervical_finished",
    "fieldtype": "Check",
-   "label": "Finish cervical screening",
-   "read_only_depends_on": "eval:!doc.cervical_finished && !((doc.cervical_screening==\"Not Done\" && doc.cervical_not_done_reason) || (doc.cervical_screening==\"Done\" && doc.cervical_symptoms && doc.cervical_abnormal_bleeding && (doc.cervical_abnormal_bleeding!=\"Others\" || doc.cervical_abnormal_bleeding_other) && doc.cervical_visual_inspection && doc.cervical_visual_inspection!=\"Not now\" && (doc.cervical_visual_inspection!=\"Yes\" || (doc.cervical_visual_inspection_findings||[]).length) && [\"Yes\",\"No\"].includes(doc.hr_hpv_dna) && (doc.hr_hpv_dna!=\"Yes\" || (doc.hr_hpv_dna_report_date && (doc.hr_hpv_dna_result||[]).length && doc.hr_hpv_dna_report)) && [\"Yes\",\"No\"].includes(doc.cytology) && (doc.cytology!=\"Yes\" || (doc.cytology_report_date && doc.cytology_report)) && [\"Yes\",\"No\"].includes(doc.visual_test) && (doc.visual_test!=\"Yes\" || (doc.visual_test_report_date && doc.visual_test_report)) && doc.cervical_referral && (doc.cervical_referral!=\"Yes\" || (doc.cervical_referred_for||[]).length)))"
+   "label": "Finish cervical screening"
   },
   {
    "depends_on": "eval:doc.cervical_finished",
@@ -1480,6 +1477,50 @@
    "fieldtype": "Data",
    "label": "Cervical Screening Status",
    "read_only": 1
+  },
+  {
+   "fieldname": "height",
+   "fieldtype": "Int",
+   "label": "Height (cm)"
+  },
+  {
+   "fieldname": "weight",
+   "fieldtype": "Float",
+   "label": "Weight (kg)",
+   "precision": "1"
+  },
+  {
+   "description": "Worked out from the height and weight.",
+   "fieldname": "bmi",
+   "fieldtype": "Float",
+   "label": "BMI",
+   "precision": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_cnhr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "any__history_of_surgery",
+   "fieldtype": "Data",
+   "label": "Any  History of Surgery"
+  },
+  {
+   "fieldname": "any__history_of_allergy",
+   "fieldtype": "Data",
+   "label": "Any  History of Allergy"
+  },
+  {
+   "fieldname": "any_other_complaints",
+   "fieldtype": "Data",
+   "label": "Any other Complaints"
+  },
+  {
+   "fieldname": "hhid",
+   "fieldtype": "Link",
+   "label": "HHID",
+   "options": "Household profile"
   }
  ],
  "grid_page_length": 50,
@@ -1491,10 +1532,11 @@
    "link_fieldname": "main_screening_form"
   }
  ],
- "modified": "2026-12-07 15:21:54.497953",
+ "modified": "2026-12-23 10:49:21.083006",
  "modified_by": "Administrator",
  "module": "Cancer",
  "name": "Main Screening Form",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {
@@ -1548,7 +1590,5 @@
  "rows_threshold_for_grid_search": 20,
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": [],
- "autoname": "format:PR-{#####}",
- "naming_rule": "Expression"
+ "states": []
 }

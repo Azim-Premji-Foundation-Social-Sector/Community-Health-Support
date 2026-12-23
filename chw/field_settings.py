@@ -97,13 +97,14 @@ def lock_reasons(form):
         lock(MSF_OPENS, R_OPENS)
         lock(MSF_REFERRAL, R_REFERRAL)
         lock(MSF_FINISH, R_FINISH)
-        by_name = {f.fieldname: f for f in fields}
         for site in MSF_SITES:
-            finish = by_name.get(f"{site}_finished")
-            if finish:
-                lock(re.findall(r"doc\.(\w+)", finish.read_only_depends_on or ""), R_FINISH)
             lock({f"{site}_finished", f"{site}_finished_on", f"{site}_finished_by", f"{site}_screening_status"}, R_SYSTEM)
         lock({f.fieldname for f in fields if f.reqd}, R_REQUIRED)
+        # Every question a screening needs before it can be finished (its
+        # Mandatory Depends On), and the answers those rules read.
+        for f in fields:
+            if f.mandatory_depends_on:
+                lock({f.fieldname} | set(re.findall(r"doc\.(\w+)", f.mandatory_depends_on)), R_FINISH)
         return reasons
 
     names = {f.fieldname for f in fields}

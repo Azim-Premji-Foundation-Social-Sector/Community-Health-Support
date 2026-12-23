@@ -39,10 +39,27 @@ def get_period_bounds(view_mode, any_date=None):
 
 @frappe.whitelist()
 def get_current_health_worker():
-    """Resolve the Health Worker record linked to the logged-in user, if any."""
-    if frappe.session.user in ('Administrator', 'Guest'):
+    """The Health Worker record of the logged-in user - made on first use when
+    there is none (named after the user), so Data Collector always shows who is
+    filling the form, Administrator included."""
+    user = frappe.session.user
+    if user == 'Guest':
         return None
-    return frappe.db.get_value('Health Worker', {'user': frappe.session.user}, 'name')
+    name = frappe.db.get_value('Health Worker', {'user': user}, 'name')
+    if name:
+        return name
+    full_name = frappe.db.get_value('User', user, 'full_name') or user
+    # The name is chosen by hand on this doctype; keep it unique.
+    name = full_name if not frappe.db.exists('Health Worker', full_name) else f'{full_name} ({user})'
+    if frappe.db.exists('Health Worker', name):
+        return None
+    doc = frappe.new_doc('Health Worker')
+    doc.__newname = name
+    doc.user = user
+    doc.insert(ignore_permissions=True)
+    # Reached by a GET from the form, which doesn't commit by itself.
+    frappe.db.commit()
+    return doc.name
 
 
 def fill_data_collector(doc):

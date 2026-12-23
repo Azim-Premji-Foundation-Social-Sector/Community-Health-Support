@@ -3,6 +3,9 @@
 // doctype-hooks/index.js and DoctypeForm.vue.
 
 import { session } from '@/data/session'
+import { t } from '@/data/i18n'
+import { withLiveRequired } from '@/data/dependsOn'
+import { bmi } from './utils'
 
 // Finish sits at the end of each screening's Referral part - boxed in amber
 // so it's easy to spot.
@@ -47,6 +50,40 @@ function setScreeningStatuses(v) {
 }
 const STATUS_FIELDS = new Set(['oral_screening_status', 'breast_screening_status', 'cervical_screening_status'])
 
+// The three questionnaires sit on their own tabs, in this order.
+const SITE_TABS = {
+  oral: ['tab_2_tab', 'breast_screening__questionnaire_tab'],
+  breast: ['breast_screening__questionnaire_tab', 'cervical_screening_questionnaire_tab'],
+  cervical: ['cervical_screening_questionnaire_tab', null],
+}
+const SKIP_TYPES = new Set(['Section Break', 'Column Break', 'Tab Break', 'HTML', 'Heading', 'Button'])
+function siteFields(fields, site) {
+  const [start, end] = SITE_TABS[site]
+  const names = fields.map((f) => f.fieldname)
+  const a = names.indexOf(start) + 1
+  const b = end ? names.indexOf(end) : fields.length
+  return fields
+    .slice(a, b)
+    .filter((f) => !SKIP_TYPES.has(f.fieldtype) && !f.read_only && !f.fieldname.startsWith(`${site}_finish`))
+}
+
+// What still stops a screening from being finished - the same rule as the
+// server's missing_to_finish: every question on the tab that is required
+// right now (Required, or its Mandatory Depends On is true) must be answered,
+// and a "Not now" is not an answer. A question added later with a Mandatory
+// Depends On is checked the same way.
+function missingToFinish(v, site, fields) {
+  const missing = []
+  for (const f of siteFields(fields, site)) {
+    if (!withLiveRequired(f, v).reqd) continue
+    const value = v[f.fieldname]
+    const label = t(f.label || f.fieldname)
+    if (f.fieldtype === 'Select' && value === 'Not now') missing.push({ fieldname: f.fieldname, label: t('{0} ("Not now" can\'t be finished)', [label]) })
+    else if (!(Array.isArray(value) ? value.length : value)) missing.push({ fieldname: f.fieldname, label })
+  }
+  return missing
+}
+
 // Frappe's Datetime value, local time: 'YYYY-MM-DD HH:mm:ss'.
 function nowDatetime() {
   const d = new Date()
@@ -71,6 +108,29 @@ export default {
       if (inScreening) hidden.add(f.fieldname)
     }
     return hidden
+  },
+
+  // Saving is allowed half-filled: the questionnaire answers are only
+  // checked when a screening is finished (see missingToFinish). The consent
+  // and the patient details stay required.
+  skipRequired(field, fields) {
+    const names = (fields || []).map((f) => f.fieldname)
+    return names.indexOf(field.fieldname) > names.indexOf('tab_2_tab') && names.indexOf('tab_2_tab') >= 0
+  },
+
+  // Screening desk only: the screenings that apply but aren't finished.
+  draftNotice(v, { routeSlug }) {
+    if (routeSlug !== SCREENING_ROUTE || v.consent_given !== 'Yes') return []
+    return ['oral', 'breast', 'cervical']
+      .filter((site) => (site === 'oral' || v.gender !== 'Male') && !Number(v[`${site}_finished`] || 0))
+      .map((site) => t({ oral: 'Oral', breast: 'Breast', cervical: 'Cervical' }[site]))
+  },
+
+  // A question marked red after the "fill these first" popup is still
+  // unanswered (or "Not now"); it goes back to normal once answered.
+  isMissing(fieldname, values) {
+    const v = values[fieldname]
+    return v === 'Not now' || !(Array.isArray(v) ? v.length : v)
   },
 
   fieldClass(fieldname) {
@@ -98,6 +158,7 @@ export default {
   },
 
   onFieldChange(fieldname, values, ctx) {
+    if (fieldname === 'height' || fieldname === 'weight') values.bmi = bmi(values.height, values.weight)
     // Any answer can move a screening's status - keep all three current.
     if (!STATUS_FIELDS.has(fieldname)) setScreeningStatuses(values)
 
@@ -105,6 +166,22 @@ export default {
     // in); unticked: cleared. The server stamps the same on save.
     if (FINISH_FIELDS.has(fieldname)) {
       const site = fieldname.replace('_finished', '')
+      // Ticked before the questions are answered: untick it and say what is missing.
+      if (values[fieldname] && !values[`${site}_finished_on`]) {
+        const missing = missingToFinish(values, site, ctx.meta?.fields || [])
+        if (missing.length) {
+          // Untick after the tick has been drawn: set in the same pass, Vue sees
+          // no change (off -> off) and leaves the box ticked on screen.
+          setTimeout(() => { values[fieldname] = 0 }, 0)
+          ctx.alert({
+            title: t('Fill the mandatory questions first'),
+            message: t('This screening cannot be finished yet. Still needed:'),
+            items: missing.map((m) => m.label),
+            fields: missing.map((m) => m.fieldname),
+          })
+          return
+        }
+      }
       if (values[fieldname]) {
         values[`${site}_finished_on`] = nowDatetime()
         values[`${site}_finished_by`] = session.user

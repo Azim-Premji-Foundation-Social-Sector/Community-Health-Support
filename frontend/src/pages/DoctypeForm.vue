@@ -26,6 +26,12 @@
             <h1 class="truncate text-base font-semibold text-navy-900 dark:text-gray-100 sm:text-lg">
               {{ isNew ? t('New {0}', [t(formLabel)]) : isTempName(name) ? t('New {0}', [t(formLabel)]) : name }}
             </h1>
+            <!-- Which screenings are still open (hook draftNotice), like Desk's status pill. -->
+            <span
+              v-if="draftText && !isLocked"
+              :class="[ui.PILL, ui.TONE.amber, 'min-w-0 flex-shrink truncate !px-2 !py-0 text-[11px]']"
+              :title="draftText"
+            >{{ draftBanner }}</span>
             <!-- Desk's "Not Saved": stays until a save actually succeeds, so
             an edited form is never mistaken for a saved one. -->
             <span v-if="showNotSaved" :class="[ui.PILL, ui.TONE.amber, 'flex-shrink-0 !px-2 !py-0 text-[11px]']">{{ t('Not saved') }}</span>
@@ -93,6 +99,20 @@
               <LucideIcon :name="submitting ? 'loader-circle' : 'circle-check-big'" class="h-4 w-4" :class="{ 'animate-spin': submitting }" />
               {{ submitLabel }}
             </button>
+          </div>
+        </template>
+      </Dialog>
+
+      <Dialog v-model="alertOpen" :options="{ title: alertInfo.title, size: 'md' }">
+        <template #body-content>
+          <p class="text-sm text-gray-600 dark:text-gray-300">{{ alertInfo.message }}</p>
+          <ul v-if="alertInfo.items.length" class="mt-3 max-h-64 divide-y divide-gray-100 overflow-y-auto overscroll-contain border-y border-gray-100 dark:divide-gray-800 dark:border-gray-800">
+            <li v-for="item in alertInfo.items" :key="item" class="py-2.5 text-sm font-medium text-gray-900 dark:text-gray-100">{{ item }}</li>
+          </ul>
+        </template>
+        <template #actions>
+          <div class="flex justify-end">
+            <button type="button" :class="ui.BTN_PRIMARY" @click="closeAlert">{{ t('OK') }}</button>
           </div>
         </template>
       </Dialog>
@@ -546,6 +566,7 @@ function hookCtx() {
     isNew,
     call,
     toast,
+    alert: showAlert,
     meta: metaResource.data,
     getField: (fieldname) => metaResource.data?.fields.find((f) => f.fieldname === fieldname),
   }
@@ -690,7 +711,11 @@ function rowClassFor(tableField, row) {
   return hooks?.rowClass?.(tableField, row, values) || ''
 }
 function fieldClassFor(fieldname) {
-  return hooks?.fieldClass?.(fieldname, values) || ''
+  const red =
+    markedFields.value.has(fieldname) && hooks?.isMissing?.(fieldname, values)
+      ? 'rounded-lg bg-red-50 p-2 ring-1 ring-red-300 dark:bg-red-950/30 dark:ring-red-800'
+      : ''
+  return `${hooks?.fieldClass?.(fieldname, values) || ''} ${red}`.trim()
 }
 
 // Any doctype whose form has a health_worker_name ("Data Collector") field
@@ -711,7 +736,8 @@ function applyCurrentHealthWorkerDefault() {
   }
 }
 
-watch(() => currentHealthWorkerResource.data, applyCurrentHealthWorkerDefault)
+// Either may arrive last: the form's fields or the worker's name.
+watch([() => currentHealthWorkerResource.data, () => fields.value.length], applyCurrentHealthWorkerDefault)
 
 // --- Prefill from the URL ----------------------------------------------
 // A new entry opened from a record's Connections panel (or a list filtered
@@ -1005,6 +1031,28 @@ async function submitRecord() {
 }
 
 const confirmDelete = ref(false)
+// A popup a form hook can open (ctx.alert): a title, a message and a list.
+const alertOpen = ref(false)
+const alertInfo = reactive({ title: '', message: '', items: [] })
+function showAlert({ title = '', message = '', items = [], fields = [] }) {
+  Object.assign(alertInfo, { title, message, items })
+  markedFields.value = new Set(fields)
+  alertOpen.value = true
+}
+// Fields the popup listed: shown red until answered (hooks.isMissing).
+const markedFields = ref(new Set())
+async function closeAlert() {
+  alertOpen.value = false
+  const first = [...markedFields.value][0]
+  if (first) await showField(first)
+}
+// "Draft - Breast, Cervical not finished yet" while a form's hook says so.
+const draftText = computed(() => {
+  if (isNew.value) return ''
+  const open = hooks?.draftNotice?.(values, { routeSlug: route.params.doctypeRoute }) || []
+  return open.length ? t('Saved as draft. ') + t('Not finished yet: {0}.', [open.join(', ')]) : ''
+})
+const draftBanner = computed(() => draftText.value.replace(t('Saved as draft. '), '').replace(/\.$/, ''))
 const deleting = ref(false)
 
 async function deleteRecord() {
@@ -1060,6 +1108,7 @@ async function missingMandatory() {
   for (const f of metaResource.data?.fields || []) {
     if (LAYOUT_TYPES.has(f.fieldtype) || serverFills(f) || viewHidden.value.has(f.fieldname)) continue
     if (!withLiveRequired(f, values).reqd) continue
+    if (hooks?.skipRequired?.(f, metaResource.data?.fields)) continue
     if (isBlank(values[f.fieldname])) missing.push({ fieldname: f.fieldname, label: t(f.label || f.fieldname) })
   }
   // Required columns inside child-table rows.
@@ -1164,6 +1213,7 @@ async function save() {
       afterLoadDone = false
       runAfterLoad()
       if (result.__offline) toast.success(t('Saved on this phone. It will sync when you are online.'))
+      else if (draftText.value) toast.warning(draftText.value)
       else toast.success(t('{0} saved', [t(formLabel.value)]))
       activityKey.value++
     }

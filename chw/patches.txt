@@ -46,3 +46,4 @@ chw.patches.v1_0.backfill_data_collector
 chw.patches.v1_0.enable_household_family_per_programme
 chw.patches.v1_0.seed_ncd_growth_visit_schedule
 chw.patches.v1_0.enable_tb_my_work_setting
+chw.patches.v1_0.copy_education_from_family_member

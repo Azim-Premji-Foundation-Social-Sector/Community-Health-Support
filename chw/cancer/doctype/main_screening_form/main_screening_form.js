@@ -2,7 +2,11 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Main Screening Form", {
+	setup(frm) {
+		keep_rules_for_finish(frm);
+	},
 	onload(frm) {
+		keep_rules_for_finish(frm);
 		// New screening: Completed By and the consent witness are the person
 		// logged in. The witness can be changed; the server fills both if empty.
 		if (!frm.is_new()) return;
@@ -73,6 +77,19 @@ frappe.ui.form.on("Main Screening Form", status_triggers);
 // unticked: cleared. The server stamps the same on save.
 function stamp_finish(frm, site) {
 	const ticked = !!frm.doc[`${site}_finished`];
+	// Ticked before the questions are answered: untick it and say what is missing.
+	if (ticked && !frm.doc[`${site}_finished_on`]) {
+		const missing = missing_to_finish(frm, site);
+		if (missing.length) {
+			frm.set_value(`${site}_finished`, 0);
+			frappe.msgprint({
+				title: __("Fill the mandatory questions first"),
+				message: __("This screening cannot be finished yet. Still needed:") + "<ul><li>" + missing.join("</li><li>") + "</li></ul>",
+				indicator: "orange",
+			});
+			return;
+		}
+	}
 	frm.set_value(`${site}_finished_on`, ticked ? frappe.datetime.now_datetime() : null);
 	frm.set_value(`${site}_finished_by`, ticked ? frappe.session.user : null);
 }
@@ -113,3 +130,65 @@ function toggle_clinical_evaluation_link(frm) {
 	// (Desk shows the box again on its next refresh.)
 	if (!any_link) dashboard.links_area.hide();
 }
+
+// The three questionnaires sit on their own tabs, in this order.
+const SITE_TABS = {
+	oral: ["tab_2_tab", "breast_screening__questionnaire_tab"],
+	breast: ["breast_screening__questionnaire_tab", "cervical_screening_questionnaire_tab"],
+	cervical: ["cervical_screening_questionnaire_tab", null],
+};
+const SKIP_TYPES = ["Section Break", "Column Break", "Tab Break", "HTML", "Heading", "Button"];
+
+function site_fields(frm, site) {
+	const fields = frm.meta.fields;
+	const names = fields.map((f) => f.fieldname);
+	const [start, end] = SITE_TABS[site];
+	return fields
+		.slice(names.indexOf(start) + 1, end ? names.indexOf(end) : fields.length)
+		.filter((f) => !SKIP_TYPES.includes(f.fieldtype) && !f.read_only && !f.fieldname.startsWith(`${site}_finish`));
+}
+
+// Saving is allowed half-filled: the questionnaire answers are only checked
+// when a screening is finished. Desk makes a question required while its
+// "Mandatory Depends On" is true, which would block Save - so that rule is
+// kept aside (df._finish_rule) and used by missing_to_finish below.
+function keep_rules_for_finish(frm) {
+	Object.keys(SITE_TABS).forEach((site) =>
+		site_fields(frm, site).forEach((df) => {
+			if (df.mandatory_depends_on && !df._finish_rule) {
+				df._finish_rule = df.mandatory_depends_on;
+				df.mandatory_depends_on = "";
+			}
+			// A plain Required question is kept aside the same way.
+			if (cint(df.reqd) && !df._finish_reqd) {
+				df._finish_reqd = 1;
+				df.reqd = 0;
+			}
+		})
+	);
+}
+
+// What still stops a screening from being finished - the same rule as the
+// server's missing_to_finish (main_screening_form.py).
+function missing_to_finish(frm, site) {
+	const d = frm.doc;
+	const missing = [];
+	site_fields(frm, site).forEach((df) => {
+		const rule = df._finish_rule;
+		const required = cint(df._finish_reqd) || cint(df.reqd) || (rule && frm.layout.evaluate_depends_on_value(rule));
+		if (!required) return;
+		const value = d[df.fieldname];
+		const label = __(df.label || df.fieldname);
+		if (df.fieldtype === "Select" && value === "Not now") missing.push(__('{0} ("Not now" can\'t be finished)', [label]));
+		else if (!(Array.isArray(value) ? value.length : value)) missing.push(label);
+	});
+	return missing;
+}
+
+// BMI = kg / m2, 1 decimal, worked out from the height and weight.
+function set_bmi(frm) {
+	const h = flt(frm.doc.height);
+	const w = flt(frm.doc.weight);
+	frm.set_value("bmi", h > 0 && w > 0 ? flt(w / ((h / 100) ** 2), 1) : null);
+}
+frappe.ui.form.on("Main Screening Form", { height: set_bmi, weight: set_bmi });

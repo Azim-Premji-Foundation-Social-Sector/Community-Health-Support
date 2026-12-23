@@ -11,12 +11,17 @@
   "date",
   "hhid",
   "head_of_the_family_member",
-  "fm_col_household",
   "district",
   "taluk_block",
   "gram_panchayat",
   "village",
+  "fm_col_household",
   "sub_center",
+  "door_no",
+  "street_name",
+  "town__area",
+  "landmark_if_any",
+  "address",
   "fm_sec_member",
   "family_member",
   "relationship",
@@ -30,7 +35,6 @@
   "fm_sec_work",
   "occupation",
   "other_occupation",
-  "education_status",
   "education",
   "fm_col_work",
   "is_the_person_available_at_home",
@@ -214,18 +218,10 @@
    "label": "If Other, please specify"
   },
   {
-   "depends_on": "eval:doc.occupation==\"Studying\"",
-   "fieldname": "education_status",
-   "fieldtype": "Select",
-   "label": "Education Status",
-   "options": "\nStudying\nCompleted\nDiscontinued"
-  },
-  {
-   "depends_on": "eval:doc.occupation==\"Studying\"",
    "fieldname": "education",
    "fieldtype": "Select",
    "label": "Education",
-   "options": "\nBachelor's Degree\nMaster's Degree\nTechnical Education\nDiploma\n5th Standard Completed\n8th Standard Completed\n10th Standard Completed - SSLC\n12th Standard Completed - HSC\nBelow 5th Standard\nSchool Student (1 - 12)\nLKG\nUKG\nunder 5 years\nNot Studied"
+   "options": "Nil\nPrimary\nMiddle\nHigh School\nCollege\nNot known"
   },
   {
    "fieldname": "fm_col_work",
@@ -359,6 +355,36 @@
    "fieldtype": "Data",
    "label": "Reason for setting it by hand",
    "mandatory_depends_on": "eval:doc.cancer_eligibility_manual"
+  },
+  {
+   "fetch_from": "hhid.door_no",
+   "fieldname": "door_no",
+   "fieldtype": "Data",
+   "label": "Door No"
+  },
+  {
+   "fetch_from": "hhid.street_name",
+   "fieldname": "street_name",
+   "fieldtype": "Data",
+   "label": "Street Name"
+  },
+  {
+   "fetch_from": "hhid.town_area",
+   "fieldname": "town__area",
+   "fieldtype": "Data",
+   "label": "Town / Area"
+  },
+  {
+   "fetch_from": "hhid.landmark_if_any",
+   "fieldname": "landmark_if_any",
+   "fieldtype": "Data",
+   "label": "Landmark if Any"
+  },
+  {
+   "fetch_from": "hhid.address",
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
   }
  ],
  "grid_page_length": 50,
@@ -415,7 +441,7 @@
    "link_fieldname": "fmid"
   }
  ],
- "modified": "2026-12-18 12:24:30.365114",
+ "modified": "2026-12-23 10:48:27.571023",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Family members",
