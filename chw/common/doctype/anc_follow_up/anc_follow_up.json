@@ -51,8 +51,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Name",
-   "unique": 1
+   "label": "Name"
   },
   {
    "fetch_from": "pregnant_id.hh_id",

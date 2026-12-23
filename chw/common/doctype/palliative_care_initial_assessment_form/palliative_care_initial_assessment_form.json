@@ -126,6 +126,7 @@
   "consent_text",
   "consent_given_by_name",
   "consent_signature",
+  "final_approved_charity",
   "consent_column_break",
   "witness_name",
   "witness_signature",
@@ -796,6 +797,11 @@
    "fieldname": "consent_date",
    "fieldtype": "Date",
    "label": "Date"
+  },
+  {
+   "fieldname": "final_approved_charity",
+   "fieldtype": "Data",
+   "label": "Final Approved Charity"
   }
  ],
  "grid_page_length": 50,
@@ -804,9 +810,17 @@
   {
    "link_doctype": "Palliative care followup",
    "link_fieldname": "pcid"
+  },
+  {
+   "link_doctype": "Palliative Care AKPS Form",
+   "link_fieldname": "pcid"
+  },
+  {
+   "link_doctype": "Palliative Care IPOS Form",
+   "link_fieldname": "pcid"
   }
  ],
- "modified": "2026-11-03 11:33:56.601542",
+ "modified": "2026-12-22 16:09:14.219032",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Palliative Care Initial Assessment Form",

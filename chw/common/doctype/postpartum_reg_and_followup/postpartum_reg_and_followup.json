@@ -18,8 +18,6 @@
   "health_worker_name",
   "column_break_vl1",
   "date_of_visit",
-  "time_from",
-  "time_to",
   "next_visit_date",
   "postpartum_risk_alert",
   "next_visit_date_auto",
@@ -137,16 +135,6 @@
    "fieldtype": "Date",
    "in_list_view": 1,
    "label": "Date of Visit"
-  },
-  {
-   "fieldname": "time_from",
-   "fieldtype": "Time",
-   "label": "Time From"
-  },
-  {
-   "fieldname": "time_to",
-   "fieldtype": "Time",
-   "label": "Time To"
   },
   {
    "fieldname": "next_visit_date",
@@ -453,7 +441,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-03 11:33:57.299391",
+ "modified": "2026-12-23 12:27:58.169600",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Postpartum Reg and Followup",

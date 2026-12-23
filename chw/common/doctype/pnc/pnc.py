@@ -5,8 +5,10 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, getdate
+
 from chw.api import sync_next_visit_todo, validate_phone_number
 from chw.chw_master import visit_schedule
+from chw.common.doctype.family_members.family_members import get_age_values
 
 # Last-resort fallback only, used if the Visit Schedule Master has no PNC
 # rows configured yet - the real policy always comes from that master's
@@ -36,6 +38,7 @@ class PNC(Document):
 		self.sync_patient_condition_to_high_risk()
 		self.insert_urgent_followups_for_risk_rows()
 		self.set_next_pnc_visit_date()
+		self.calculate_baby_ages()
 
 	def on_update(self):
 		sync_next_visit_todo(
@@ -56,6 +59,28 @@ class PNC(Document):
 		gender = family_member_id and frappe.db.get_value("Family members", family_member_id, "gender")
 		if gender and gender != "Female":
 			frappe.throw(_("PNC can only be created for a female family member."))
+
+	def calculate_baby_ages(self):
+		"""Each Volunteer Follow-up row's "baby's Current age" as of that
+		row's own visit date, not today - the point is how old the baby was
+		*at that visit*, same as every other age field in this app. Left
+		blank wherever the baby's date of birth or the row's own visit date
+		isn't known yet, same as Family members.age_detail."""
+		dob = self.baby_date_of_birth()
+		if not dob:
+			return
+		for row in self.mother:
+			row.babys_current_age = get_age_values(dob, getdate(row.date))["age_detail"] if row.date else ""
+
+	def baby_date_of_birth(self):
+		# Date of Birth if known, else the delivery date - the same fallback
+		# Birth Registration itself uses for the baby's own record.
+		if not self.birth_registration_id:
+			return None
+		dob, delivery_date = frappe.db.get_value(
+			"Birth Registration", self.birth_registration_id, ["date_of_birth", "date_of_delivery"]
+		)
+		return getdate(dob) if dob else (getdate(delivery_date) if delivery_date else None)
 
 	def sync_patient_condition_to_high_risk(self):
 		# The only way high_risk ever gets set - there's no manual entry

@@ -32,6 +32,32 @@ export const flatModuleItems = computed(() => {
   return items
 })
 
+// Household profile and its connected forms are tagged section "Household"
+// (Home.vue shows that label as-is) - in chrome that also lists Family
+// members under the same heading (the sidebar, this mobile menu), "General"
+// reads better than repeating "Household".
+export const NAV_SECTION_LABELS = { Household: 'General' }
+
+// Buckets a module's items by their own "section" (Household / MCH /
+// Palliative Care, ...), in the order each section name is first seen - a
+// module where nothing sets Section (e.g. the dedicated Palliative Care
+// module) collapses to one '' group, which callers render with no
+// sub-heading, same flat list as before this existed. Shared by Home.vue
+// (card grid) and MobileMenu.vue (tile grid) so both group identically.
+export function groupBySection(items) {
+  const order = []
+  const bySection = new Map()
+  for (const item of items) {
+    const key = item.section || ''
+    if (!bySection.has(key)) {
+      bySection.set(key, [])
+      order.push(key)
+    }
+    bySection.get(key).push(item)
+  }
+  return order.map((section) => ({ section, items: bySection.get(section) }))
+}
+
 export function findModuleByRoute(routeSlug) {
   return flatModuleItems.value.find((item) => item.route === routeSlug)
 }

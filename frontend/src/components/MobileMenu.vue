@@ -34,25 +34,34 @@
           </div>
 
           <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-            <!-- Forms, module by module. -->
-            <section v-for="mod in modules" :key="mod.label" class="mb-4">
-              <p :class="[ui.SECTION_LABEL, 'mb-2']">{{ t(mod.label) }}</p>
-              <div class="grid grid-cols-3 gap-2">
-                <router-link
-                  v-for="item in mod.doctypes"
-                  :key="item.route"
-                  :to="{ name: 'DoctypeList', params: { doctypeRoute: item.route } }"
-                  class="flex min-h-[5.5rem] flex-col items-center justify-center gap-1.5 rounded-xl px-1.5 py-2.5 text-center ring-1 transition"
-                  :class="
-                    route.params.doctypeRoute === item.route
-                      ? 'bg-forest-50 text-forest-800 ring-forest-200 dark:bg-forest-900/40 dark:text-forest-100 dark:ring-forest-800'
-                      : 'bg-gray-50 text-gray-700 ring-gray-100 active:bg-gray-100 dark:bg-gray-800/60 dark:text-gray-200 dark:ring-gray-800'
-                  "
-                  @click="close"
-                >
-                  <component :is="moduleIcon(item.icon || mod.icon)" class="h-5 w-5 text-forest-700 dark:text-forest-300" />
-                  <span class="line-clamp-2 text-[11px] font-medium leading-tight">{{ t(item.label || item.doctype_name) }}</span>
-                </router-link>
+            <!-- Forms, module by module. The module heading ("CHW") only
+            shows when there are no named sub-sections to carry that job
+            instead - a module split into Household/MCH/Palliative Care
+            doesn't need its own line on top of those. Each group below is
+            one flat tile grid, split by each item's own "Section" field -
+            same grouping Home.vue's card grid uses, so the two surfaces
+            agree on how these forms are organized. -->
+            <section v-for="mod in modules" :key="mod.label" class="mb-4 space-y-4">
+              <p v-if="!mod.groups.some((g) => g.section)" :class="[ui.SECTION_LABEL, '-mb-2']">{{ t(mod.label) }}</p>
+              <div v-for="group in mod.groups" :key="group.section || '__ungrouped'">
+                <p v-if="group.section" :class="[ui.SECTION_LABEL, 'mb-2']">{{ t(NAV_SECTION_LABELS[group.section] || group.section) }}</p>
+                <div class="grid grid-cols-3 gap-2">
+                  <router-link
+                    v-for="item in group.items"
+                    :key="item.route"
+                    :to="{ name: 'DoctypeList', params: { doctypeRoute: item.route } }"
+                    class="flex min-h-[5.5rem] flex-col items-center justify-center gap-1.5 rounded-xl px-1.5 py-2.5 text-center ring-1 transition"
+                    :class="
+                      route.params.doctypeRoute === item.route
+                        ? 'bg-forest-50 text-forest-800 ring-forest-200 dark:bg-forest-900/40 dark:text-forest-100 dark:ring-forest-800'
+                        : 'bg-gray-50 text-gray-700 ring-gray-100 active:bg-gray-100 dark:bg-gray-800/60 dark:text-gray-200 dark:ring-gray-800'
+                    "
+                    @click="close"
+                  >
+                    <component :is="moduleIcon(item.icon || mod.icon)" class="h-5 w-5 text-forest-700 dark:text-forest-300" />
+                    <span class="line-clamp-2 text-[11px] font-medium leading-tight">{{ t(item.label || item.doctype_name) }}</span>
+                  </router-link>
+                </div>
               </div>
             </section>
 
@@ -120,7 +129,7 @@ import { onKeyStroke } from '@vueuse/core'
 import LucideIcon from '@/components/LucideIcon.vue'
 import moduleIcon from '@/components/moduleIcon'
 import { session } from '@/data/session'
-import { modulesResource } from '@/data/modules'
+import { modulesResource, groupBySection, NAV_SECTION_LABELS } from '@/data/modules'
 import { userContextResource } from '@/data/userContext'
 import { unreadCount, toggleNotifications } from '@/data/notifications'
 import { offlineState } from '@/data/offline/state'
@@ -135,7 +144,15 @@ const route = useRoute()
 const ROW = 'flex w-full min-h-12 items-center gap-3 px-4 py-3 text-sm font-medium text-gray-800 active:bg-gray-50 dark:text-gray-200 dark:active:bg-gray-800'
 const ICON = 'h-5 w-5 flex-shrink-0 text-gray-500 dark:text-gray-400'
 
-const modules = computed(() => (modulesResource.data || []).filter((m) => m.doctypes?.length))
+// Same section split as Home.vue's card grid (Household/MCH/Palliative
+// Care, ...) - a module with no Section set on any item (e.g. the
+// dedicated Palliative Care module) collapses to one ungrouped tile grid,
+// same as before this existed.
+const modules = computed(() =>
+  (modulesResource.data || [])
+    .filter((m) => m.doctypes?.length)
+    .map((m) => ({ ...m, groups: groupBySection(m.doctypes) })),
+)
 const isPrivileged = computed(() => !!userContextResource.data?.is_privileged)
 const toSync = computed(() => offlineState.pending + offlineState.errors + offlineState.conflicts)
 

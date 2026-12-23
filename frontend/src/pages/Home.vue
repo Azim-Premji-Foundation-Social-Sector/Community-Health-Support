@@ -46,8 +46,8 @@
           unlabeled. Same accent-bar treatment as a named sub-section, so
           both read as one consistent heading style. -->
           <div v-if="!mod.groups.some((g) => g.section)" class="flex items-center gap-2.5">
-            <h2 class="text-xl font-semibold text-navy-900 dark:text-gray-100">{{ t(mod.label) }}</h2>
-            <span class="text-sm font-medium tabular-nums text-gray-400 dark:text-gray-500">{{ mod.doctypes.length }}</span>
+            <h2 class="text-xl font-semibold text-navy-900 dark:text-gray-100 sm:text-2xl">{{ t(mod.label) }}</h2>
+            <span class="text-sm font-medium tabular-nums text-gray-500 dark:text-gray-400">{{ mod.doctypes.length }}</span>
           </div>
           <!-- Each module's own cards, optionally split into named
           sub-sections (Household / MCH / Palliative Care, ...) via each
@@ -56,8 +56,8 @@
           module) renders as one flat group, exactly as before. -->
           <div v-for="group in mod.groups" :key="group.section || '__ungrouped'" class="space-y-3">
             <div v-if="group.section" class="flex items-center gap-2.5">
-              <h3 class="text-xl font-semibold text-navy-900 dark:text-gray-100">{{ t(group.section) }}</h3>
-              <span class="text-sm font-medium tabular-nums text-gray-400 dark:text-gray-500">{{ group.items.length }}</span>
+              <h3 class="text-xl font-semibold text-navy-900 dark:text-gray-100 sm:text-2xl">{{ t(group.section) }}</h3>
+              <span class="text-sm font-medium tabular-nums text-gray-500 dark:text-gray-400">{{ group.items.length }}</span>
             </div>
             <div :class="[ui.statGridFor(group.items.length), '!gap-3']">
               <!-- A quiet surface, not a bordered box: a barely-there 1px
@@ -101,9 +101,9 @@
                     :to="{ name: 'DoctypeNew', params: { doctypeRoute: item.route } }"
                     :title="t('New {0}', [t(item.displayLabel)])"
                     :aria-label="t('New {0}', [t(item.displayLabel)])"
-                    class="relative z-10 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-forest-700 transition hover:bg-forest-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-400 dark:text-forest-300 dark:hover:bg-forest-900/40"
+                    class="relative z-10 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-forest-700 transition hover:bg-forest-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-400 dark:text-forest-300 dark:hover:bg-forest-900/40"
                   >
-                    <LucideIcon name="plus" class="h-3.5 w-3.5" />
+                    <LucideIcon name="plus" class="h-4 w-4" />
                   </router-link>
                 </span>
               </div>
@@ -122,32 +122,13 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import Skeleton from '@/components/Skeleton.vue'
 import LucideIcon from '@/components/LucideIcon.vue'
 import LanguageMenu from '@/components/LanguageMenu.vue'
-import { modulesResource } from '@/data/modules'
+import { modulesResource, groupBySection } from '@/data/modules'
 import { setPageTitle } from '@/data/pageTitle'
 import { session } from '@/data/session'
 import * as ui from '@/data/ui'
 import { t, dateLocale } from '@/data/i18n'
 
 setPageTitle('Home')
-
-// Buckets a module's items by their own "section" (Household / MCH /
-// Palliative Care, ...), in the order each section name is first seen - a
-// module where nothing sets Section (e.g. the dedicated Palliative Care
-// module) collapses to one '' group, which the template renders with no
-// sub-heading, same flat grid as before this existed.
-function groupBySection(items) {
-  const order = []
-  const bySection = new Map()
-  for (const item of items) {
-    const key = item.section || ''
-    if (!bySection.has(key)) {
-      bySection.set(key, [])
-      order.push(key)
-    }
-    bySection.get(key).push(item)
-  }
-  return order.map((section) => ({ section, items: bySection.get(section) }))
-}
 
 const modules = computed(() =>
   (modulesResource.data || [])

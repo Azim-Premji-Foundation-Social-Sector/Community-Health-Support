@@ -16,6 +16,13 @@
   "age",
   "phone_number",
   "assessment_date",
+  "column_break_zsox",
+  "h5vitalsh5",
+  "bp",
+  "pulse",
+  "spo2",
+  "height",
+  "weight",
   "akps_assessment_section",
   "akps_assessment_criteria"
  ],
@@ -98,12 +105,46 @@
    "label": "AKPS Assessment Criteria",
    "options": "\n100 - Normal; no complaints; no evidence of disease\n90 - Able to carry on normal activity; minor sign of symptoms of disease\n80 - Normal activity with effort; some signs or symptoms of disease\n70 - Cares for self; unable to carry on normal activity or to do active work\n60 - Able to care for most needs; but requires occasional assistance\n50 - Considerable assistance and frequent medical care required\n40 - In bed more than 50% of the time\n30 - Almost completely bedfast\n20 - Totally bedfast and requiring extensive nursing care by professionals and/or family\n10 - Comatose or barely rousable\n0 - Dead",
    "reqd": 1
+  },
+  {
+   "fieldname": "column_break_zsox",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "h5vitalsh5",
+   "fieldtype": "Heading",
+   "label": "<h5>Vitals</h5><h5></h5>"
+  },
+  {
+   "fieldname": "bp",
+   "fieldtype": "Int",
+   "label": "BP"
+  },
+  {
+   "fieldname": "pulse",
+   "fieldtype": "Int",
+   "label": "Pulse"
+  },
+  {
+   "fieldname": "spo2",
+   "fieldtype": "Int",
+   "label": "SPo2"
+  },
+  {
+   "fieldname": "height",
+   "fieldtype": "Int",
+   "label": "Height"
+  },
+  {
+   "fieldname": "weight",
+   "fieldtype": "Int",
+   "label": "Weight"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-22 10:46:48.535082",
+ "modified": "2026-12-22 16:05:11.292357",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Palliative Care AKPS Form",

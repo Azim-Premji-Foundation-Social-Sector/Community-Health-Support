@@ -36,7 +36,6 @@
   "birth_status",
   "section_break_yrgg",
   "baby_name",
-  "baby_family_member",
   "gender",
   "date_of_birth",
   "baby_cry",
@@ -49,6 +48,7 @@
   "breastfeed_after_delivery",
   "jaundice",
   "which_child_is_it",
+  "baby_family_member",
   "health_worker_name"
  ],
  "fields": [
@@ -245,6 +245,7 @@
    "reqd": 1
   },
   {
+   "description": "Automatically fill once the Birth Registration Saved",
    "fieldname": "baby_family_member",
    "fieldtype": "Link",
    "label": "Baby's Family Member ID",
@@ -340,7 +341,7 @@
    "link_fieldname": "birth_registration_id"
   }
  ],
- "modified": "2026-11-18 15:58:28.361048",
+ "modified": "2026-12-23 12:27:12.721615",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Birth Registration",

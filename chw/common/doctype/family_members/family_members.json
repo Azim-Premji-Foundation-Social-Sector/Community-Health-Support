@@ -117,8 +117,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Name of the Family Member",
-   "unique": 1
+   "label": "Name of the Family Member"
   },
   {
    "fieldname": "relationship",

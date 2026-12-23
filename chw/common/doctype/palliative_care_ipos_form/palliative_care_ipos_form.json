@@ -2,13 +2,12 @@
  "actions": [],
  "allow_rename": 1,
  "autoname": "autoincrement",
- "creation": "2026-12-22 10:00:00.000000",
+ "creation": "2026-12-22 10:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "basic_details_section",
   "pcid",
-  "column_break_ipos_1",
   "fmid",
   "hhid",
   "name1",
@@ -16,7 +15,6 @@
   "date_of_birth",
   "age",
   "phone_number",
-  "assessment_date_section",
   "date",
   "q1_section",
   "concern_1",
@@ -36,10 +34,11 @@
   "poor_mobility",
   "other_symptoms_section",
   "other_symptom_1",
-  "other_symptom_1_severity",
   "other_symptom_2",
-  "other_symptom_2_severity",
   "other_symptom_3",
+  "column_break_wajt",
+  "other_symptom_1_severity",
+  "other_symptom_2_severity",
   "other_symptom_3_severity",
   "q3_5_section",
   "worried_about_illness",
@@ -61,69 +60,62 @@
   {
    "fieldname": "pcid",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "PCID",
    "options": "Palliative Care Initial Assessment Form",
-   "reqd": 1,
-   "in_standard_filter": 1
+   "reqd": 1
   },
   {
-   "fieldname": "column_break_ipos_1",
-   "fieldtype": "Column Break"
-  },
-  {
+   "fetch_from": "pcid.fmid",
    "fieldname": "fmid",
    "fieldtype": "Data",
-   "label": "FMID",
-   "fetch_from": "pcid.fmid"
+   "label": "FMID"
   },
   {
+   "fetch_from": "pcid.hhid",
    "fieldname": "hhid",
    "fieldtype": "Data",
-   "label": "HHID",
-   "fetch_from": "pcid.hhid"
+   "label": "HHID"
   },
   {
+   "fetch_from": "pcid.name1",
    "fieldname": "name1",
    "fieldtype": "Data",
-   "label": "Name",
-   "fetch_from": "pcid.name1"
+   "label": "Name"
   },
   {
+   "fetch_from": "pcid.gender",
    "fieldname": "gender",
    "fieldtype": "Data",
-   "label": "Gender",
-   "fetch_from": "pcid.gender"
+   "label": "Gender"
   },
   {
+   "fetch_from": "pcid.date_of_birth",
    "fieldname": "date_of_birth",
    "fieldtype": "Data",
-   "label": "Date of Birth",
-   "fetch_from": "pcid.date_of_birth"
+   "label": "Date of Birth"
   },
   {
+   "fetch_from": "pcid.age",
    "fieldname": "age",
    "fieldtype": "Data",
-   "label": "Age",
-   "fetch_from": "pcid.age"
+   "label": "Age"
   },
   {
+   "fetch_from": "pcid.phonecontact_number",
    "fieldname": "phone_number",
    "fieldtype": "Data",
-   "label": "Phone Number",
-   "fetch_from": "pcid.phonecontact_number"
+   "label": "Phone Number"
   },
   {
-   "fieldname": "assessment_date_section",
-   "fieldtype": "Section Break",
-   "label": "Assessment Date"
-  },
-  {
+   "default": "Today",
    "fieldname": "date",
    "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Date",
-   "reqd": 1,
-   "default": "Today",
-   "in_standard_filter": 1
+   "reqd": 1
   },
   {
    "fieldname": "q1_section",
@@ -308,12 +300,16 @@
    "fieldtype": "Select",
    "label": "Have any practical problems resulting from his/her illness been addressed? (such as financial or personal)",
    "options": "\nProblems addressed / No problems\nProblems mostly addressed\nProblems partly addressed\nProblems hardly addressed\nProblems not addressed\nCannot assess (e.g. unconscious)"
+  },
+  {
+   "fieldname": "column_break_wajt",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-22 10:00:00.000000",
+ "modified": "2026-12-22 16:05:03.853417",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Palliative Care IPOS Form",

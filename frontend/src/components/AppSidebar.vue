@@ -63,7 +63,7 @@ import { session } from '@/data/session'
 import { accountActions } from '@/data/accountActions'
 import { brandingResource, appLogo } from '@/data/branding'
 import { activeModule, sidebarTrail } from '@/data/activeModule'
-import { childItemsOf } from '@/data/modules'
+import { childItemsOf, NAV_SECTION_LABELS } from '@/data/modules'
 import { notificationsResource, unreadCount, toggleNotifications } from '@/data/notifications'
 import { showSettingsDialog } from '@/data/settingsDialog'
 import { userContextResource } from '@/data/userContext'
@@ -181,6 +181,7 @@ const sections = computed(() => {
           icon: moduleIcon(node.icon || mod.icon),
           to: { name: 'DoctypeList', params: { doctypeRoute: node.route } },
           depth,
+          section: node.section || '',
           isActive: onBranch && depth === trail.length - 1 && route.params.doctypeRoute === node.route,
         })
         if (onBranch) addLevel(childItemsOf(node), depth + 1)
@@ -188,9 +189,38 @@ const sections = computed(() => {
     }
     addLevel(roots.length ? roots : doctypes, 0)
 
-    sectionList.push({ label: t(mod.label), items })
+    sectionList.push(...groupItemsBySection(items, mod.label))
   }
 
   return sectionList
 })
+
+// Splits a module's forms tree into one sidebar heading per form "section"
+// (General / MCH / Palliative Care, ...), grouped in the order each section
+// is first seen rather than left as one long list under the module's own
+// name - connected forms span sections (e.g. Family members links down into
+// both MCH and Palliative Care forms), so this clusters by tag rather than
+// walking the tree depth-first. Each item keeps its relative depth within
+// its own section (for the connected-forms indent guide), shifted so the
+// first item of a section always starts unindented.
+function groupItemsBySection(items, moduleLabel) {
+  const order = []
+  const bySection = new Map()
+  for (const item of items) {
+    const key = item.section || ''
+    if (!bySection.has(key)) {
+      bySection.set(key, [])
+      order.push(key)
+    }
+    bySection.get(key).push(item)
+  }
+  return order.map((section) => {
+    const group = bySection.get(section)
+    const minDepth = Math.min(...group.map((item) => item.depth))
+    return {
+      label: section ? t(NAV_SECTION_LABELS[section] || section) : t(moduleLabel),
+      items: group.map((item) => ({ ...item, depth: item.depth - minDepth })),
+    }
+  })
+}
 </script>
