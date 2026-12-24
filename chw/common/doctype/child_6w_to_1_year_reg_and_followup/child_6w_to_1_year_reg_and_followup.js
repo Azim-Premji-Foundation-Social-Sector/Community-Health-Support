@@ -45,11 +45,13 @@ frappe.ui.form.on("Child 6w to 1 Year Reg and Followup", {
 });
 
 frappe.ui.form.on("Child 6w to 1 Year Followup", {
-	date_of_visit(frm, cdt, cdn) {
-		calculate_row_baby_age(frm, cdt, cdn);
+	date_of_visit(frm) {
 		calculate_next_visit_date(frm);
 	},
-	status(frm) {
+	status(frm, cdt, cdn) {
+		// Fixes the age at today's when the visit is marked Completed.
+		const row = locals[cdt][cdn];
+		row.baby_age = get_baby_age(get_birth_date(frm));
 		calculate_next_visit_date(frm);
 	},
 	baby_condition(frm) {
@@ -118,32 +120,35 @@ function get_visit_window(visit_number, schedule_rows) {
 }
 
 function get_birth_date(frm) {
-	// Date of Birth (fetched from a linked Birth Registration) is the
+	// Date of Birth (fetched from the linked Family member) is the
 	// preferred source, but it's optional - Delivery Date, already a plain
 	// manual field on this form, works just as well as the schedule's
-	// anchor whenever no Birth Registration is linked.
+	// anchor whenever the Family member has none.
 	return frm.doc.date_of_birth || frm.doc.delivery_date;
 }
 
-function calculate_row_baby_age(frm, cdt, cdn) {
-	// "X months Y days" as of this row's own Visit Ending Date, counted
-	// from the child's actual Date of Birth - a month counted as 30 days,
-	// same flat convention used everywhere else in this app (visit windows,
-	// POG). The server recalculates this again on save as a backstop.
-	const row = locals[cdt][cdn];
+function get_baby_age(birth_date) {
+	// "X months Y days" as of today - a month counted as 30 days, same flat
+	// convention used for the visit windows.
+	if (!birth_date) return "";
+	const total_days = frappe.datetime.get_diff(frappe.datetime.get_today(), birth_date);
+	if (total_days < 0) return "";
+	return `${Math.floor(total_days / 30)} months ${total_days % 30} days`;
+}
+
+function set_row_birth_date_and_age(frm) {
+	// Every row gets the child's Date of Birth. A visit still to be done
+	// shows the age as of today; a Completed one keeps the age it was
+	// completed with. Set directly rather than through set_value, so just
+	// opening a saved record doesn't mark it "Not Saved". The server does
+	// the same on save.
 	const birth_date = get_birth_date(frm);
-	if (!birth_date || !row.date_of_visit) {
-		frappe.model.set_value(cdt, cdn, "baby_age", "");
-		return;
-	}
-	const total_days = frappe.datetime.get_diff(row.date_of_visit, birth_date);
-	if (total_days < 0) {
-		frappe.model.set_value(cdt, cdn, "baby_age", "");
-		return;
-	}
-	const months = Math.floor(total_days / 30);
-	const days = total_days % 30;
-	frappe.model.set_value(cdt, cdn, "baby_age", `${months} months ${days} days`);
+	const age_today = get_baby_age(birth_date);
+	(frm.doc.followup_visits || []).forEach((row) => {
+		row.date_of_birth = birth_date || "";
+		if (row.status !== "Completed" || !row.baby_age) row.baby_age = age_today;
+	});
+	frm.refresh_field("followup_visits");
 }
 
 function fill_new_row_date(frm, cdt, cdn) {
@@ -182,16 +187,10 @@ function generate_visit_schedule(frm) {
 		schedule_rows.forEach((row) => {
 			const window_start = frappe.datetime.add_days(birth_date, row.window_opens_day);
 			const window_end = frappe.datetime.add_days(birth_date, row.window_closes_day);
-			// frm.add_child() doesn't fire field change events (unlike
-			// frappe.model.set_value), so baby_age is computed inline here
-			// rather than relying on the date_of_visit trigger above.
-			const total_days = frappe.datetime.get_diff(window_end, birth_date);
-			const baby_age = `${Math.floor(total_days / 30)} months ${total_days % 30} days`;
 			frm.add_child("followup_visits", {
 				milestone_label: row.milestone_label,
 				window_start_date: window_start,
 				date_of_visit: window_end,
-				baby_age: baby_age,
 				status: "Pending",
 			});
 		});
@@ -281,6 +280,8 @@ function currently_high_risk(rows) {
 }
 
 function calculate_next_visit_date(frm) {
+	set_row_birth_date_and_age(frm);
+
 	const birth_date = get_birth_date(frm);
 	if (!birth_date) return;
 

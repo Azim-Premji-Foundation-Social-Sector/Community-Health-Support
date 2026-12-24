@@ -530,12 +530,14 @@ const sameValue = (a, b) => norm(a) === norm(b)
 // Bookkeeping Frappe adds to child rows - not something the user edited.
 const ROW_META = new Set(['name', 'owner', 'creation', 'modified', 'modified_by', 'docstatus', 'idx', 'parent', 'parentfield', 'parenttype', 'doctype'])
 
-function sameRows(a = [], b = []) {
+// `ignored`: fields a hook refreshes just by opening the record (e.g. an age
+// as of today) - see autoRowFields in doctype-hooks/index.js.
+function sameRows(a = [], b = [], ignored = []) {
   if ((a || []).length !== (b || []).length) return false
   return (a || []).every((row, i) => {
     const other = b[i] || {}
     const keys = new Set([...Object.keys(row), ...Object.keys(other)])
-    return [...keys].every((k) => ROW_META.has(k) || k.startsWith('__') || sameValue(row[k], other[k]))
+    return [...keys].every((k) => ROW_META.has(k) || k.startsWith('__') || ignored.includes(k) || sameValue(row[k], other[k]))
   })
 }
 
@@ -549,7 +551,7 @@ const isDirty = computed(() => {
   if (!savedState) return false
   return (
     fields.value.some((f) => !sameValue(values[f.fieldname], savedState[f.fieldname])) ||
-    tableFields.value.some((f) => !sameRows(values[f.fieldname], savedState[f.fieldname]))
+    tableFields.value.some((f) => !sameRows(values[f.fieldname], savedState[f.fieldname], hooks?.autoRowFields?.[f.fieldname]))
   )
 })
 // A new entry isn't saved at all yet, like Desk shows it.

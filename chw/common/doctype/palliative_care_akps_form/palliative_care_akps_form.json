@@ -117,7 +117,7 @@
   },
   {
    "fieldname": "bp",
-   "fieldtype": "Int",
+   "fieldtype": "Data",
    "label": "BP"
   },
   {
@@ -143,8 +143,9 @@
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-22 16:05:11.292357",
+ "modified": "2026-12-24 11:52:04.423147",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Palliative Care AKPS Form",

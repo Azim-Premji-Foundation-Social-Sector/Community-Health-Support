@@ -3,7 +3,7 @@
 
 import frappe
 from frappe.model.document import Document
-from frappe.utils import add_days, getdate
+from frappe.utils import add_days, getdate, today
 
 from chw.api import sync_next_visit_todo
 from chw.chw_master import visit_schedule
@@ -36,30 +36,46 @@ def get_visit_schedule():
 
 class Child6wto1YearRegandFollowup(Document):
 	def validate(self):
-		self.calculate_followup_baby_age()
 		self.insert_urgent_followups_for_risk_rows()
+		# After the urgent rows are added, so they are filled in too.
+		self.set_followup_birth_date_and_age()
 		self.set_next_visit_date()
 
-	def calculate_followup_baby_age(self):
-		# "X months Y days" as of each row's own Visit Ending Date, counted
-		# from the child's actual Date of Birth - a month counted as 30 days,
-		# same flat convention this app already uses everywhere else (visit
-		# windows, POG). Backstop recalculation on every save - the row's
-		# own .js trigger already does this live as the date is entered.
+	def set_followup_birth_date_and_age(self):
+		"""Copy the child's Date of Birth onto every follow-up row, and work
+		out Baby's Age. A visit still to be done shows the age as of today. A
+		Completed visit keeps the age it was completed with, so opening the
+		record months later doesn't change it. Mirrored in the .js and in the
+		Vue app's child6wTo1Year.js."""
 		birth_date = self.get_birth_date()
-		if not birth_date:
-			return
-		birth_date = getdate(birth_date)
+		birth_date = getdate(birth_date) if birth_date else None
+		birth_date_changed = self.birth_date_changed(birth_date)
+		current_date = getdate(today())
 		for row in self.followup_visits:
-			if not row.date_of_visit:
-				row.baby_age = ""
-				continue
-			total_days = (getdate(row.date_of_visit) - birth_date).days
-			if total_days < 0:
-				row.baby_age = ""
-				continue
-			months, days = divmod(total_days, 30)
-			row.baby_age = f"{months} months {days} days"
+			row.date_of_birth = str(birth_date) if birth_date else ""
+			if row.status != "Completed":
+				row.baby_age = self.get_baby_age(birth_date, current_date)
+			elif birth_date_changed or not row.baby_age:
+				# The day it was completed isn't stored, so its Visit Ending
+				# Date stands in for it, never later than today.
+				visit_date = getdate(row.date_of_visit) if row.date_of_visit else current_date
+				row.baby_age = self.get_baby_age(birth_date, min(visit_date, current_date))
+
+	def birth_date_changed(self, birth_date):
+		before = self.get_doc_before_save()
+		if not before:
+			return False
+		old_birth_date = before.get_birth_date()
+		return (getdate(old_birth_date) if old_birth_date else None) != birth_date
+
+	@staticmethod
+	def get_baby_age(birth_date, on_date):
+		# "X months Y days" - a month counted as 30 days, same flat
+		# convention as the visit windows.
+		if not birth_date or on_date < birth_date:
+			return ""
+		months, days = divmod((on_date - birth_date).days, 30)
+		return f"{months} months {days} days"
 
 	def on_update(self):
 		sync_next_visit_todo(
@@ -154,10 +170,10 @@ class Child6wto1YearRegandFollowup(Document):
 		return latest.baby_condition == "Risk"
 
 	def get_birth_date(self):
-		# Date of Birth (fetched from a linked Birth Registration) is the
+		# Date of Birth (fetched from the linked Family member) is the
 		# preferred source, but it's optional - Delivery Date, already a
 		# plain manual field on this form, works just as well as the
-		# schedule's anchor whenever no Birth Registration is linked.
+		# schedule's anchor whenever the Family member has none.
 		return self.date_of_birth or self.delivery_date
 
 	def set_next_visit_date(self):

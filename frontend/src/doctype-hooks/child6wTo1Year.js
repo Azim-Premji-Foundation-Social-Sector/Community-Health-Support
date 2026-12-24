@@ -7,7 +7,16 @@
 // summary calculation mirrors the controller's set_next_visit_date(), so the
 // live preview reads exactly like the saved values.
 
-import { addDays, cached, formatDate, isOpenUrgent, RISK_ALERT_FIELD_CLASS, URGENT_ROW_CLASS } from './utils'
+import {
+  addDays,
+  cached,
+  daysBetween,
+  formatDate,
+  isOpenUrgent,
+  RISK_ALERT_FIELD_CLASS,
+  today,
+  URGENT_ROW_CLASS,
+} from './utils'
 
 const TABLE = 'followup_visits'
 const SCHEDULE_METHOD =
@@ -85,10 +94,29 @@ function getVisitWindow(visitNumber, scheduleRows) {
   }
 }
 
-// Date of Birth (fetched from a linked Birth Registration) is preferred;
-// Delivery Date anchors the schedule whenever no Birth Registration is linked.
+// Date of Birth (fetched from the linked Family member) is preferred;
+// Delivery Date anchors the schedule whenever the Family member has none.
 function getBirthDate(values) {
   return values.date_of_birth || values.delivery_date
+}
+
+// "X months Y days" as of today - a month counted as 30 days, same flat
+// convention as the visit windows and the server's get_baby_age().
+function babyAgeToday(birthDate) {
+  const days = daysBetween(birthDate, today())
+  if (days == null || days < 0) return ''
+  return `${Math.floor(days / 30)} months ${days % 30} days`
+}
+
+// Every row gets the child's Date of Birth. A visit still to be done shows
+// the age as of today; a Completed one keeps the age it was completed with.
+function setRowBirthDateAndAge(values) {
+  const birthDate = getBirthDate(values) || ''
+  const ageToday = babyAgeToday(birthDate)
+  for (const row of values[TABLE] || []) {
+    if ((row.date_of_birth || '') !== birthDate) row.date_of_birth = birthDate
+    if ((row.status !== 'Completed' || !row.baby_age) && (row.baby_age || '') !== ageToday) row.baby_age = ageToday
+  }
 }
 
 // 'YYYY-MM-DD' strings sort as dates. First of equal dates wins, like
@@ -134,6 +162,7 @@ function setSummary(values, nextDate, riskAlert) {
 }
 
 async function calculateNextVisitDate(values) {
+  setRowBirthDateAndAge(values)
   const birthDate = getBirthDate(values)
   if (!birthDate) return
   const state = stateFor(values)
@@ -235,6 +264,9 @@ async function fillNewRowDate(row, values) {
 }
 
 export default {
+  // The age moves on every day - opening a record must not make it "Not saved".
+  autoRowFields: { [TABLE]: ['date_of_birth', 'baby_age'] },
+
   // Desk refresh: build the schedule if the table is still empty (a no-op
   // otherwise, beyond recalculating) - on every open and after each save,
   // since a fetched date of birth may never raise a change of its own.
@@ -277,6 +309,8 @@ export default {
   onChildFieldChange(tableField, fieldname, row, values, ctx) {
     stateFor(values, ctx)
     if (tableField !== TABLE) return
+    // Fixes the age at today's when the visit is marked Completed.
+    if (fieldname === 'status') row.baby_age = babyAgeToday(getBirthDate(values))
     if (fieldname === 'date_of_visit' || fieldname === 'status') calculateNextVisitDate(values)
   },
 
