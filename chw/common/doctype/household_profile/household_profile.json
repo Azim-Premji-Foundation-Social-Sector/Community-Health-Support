@@ -344,7 +344,7 @@
    "link_fieldname": "hhid"
   }
  ],
- "modified": "2026-12-14 16:00:00.000000",
+ "modified": "2026-12-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Household profile",
@@ -448,9 +448,32 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Cancer Worker",
+   "role": "Cancer Social Worker",
    "share": 1,
    "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Cancer Care Team",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "Cancer Program Coordinator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
   }
  ],
  "row_format": "Dynamic",

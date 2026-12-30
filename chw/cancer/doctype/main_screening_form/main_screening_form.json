@@ -607,7 +607,7 @@
   {
    "fieldname": "test_section",
    "fieldtype": "Section Break",
-   "label": "Oral Screening \u2013 Questionnaire"
+   "label": "Oral Screening – Questionnaire"
   },
   {
    "fieldname": "oral_examination",
@@ -650,7 +650,7 @@
    "depends_on": "eval:doc.symptoms==\"Yes\"",
    "fieldname": "symptom_swelling_neck_oral_cavity",
    "fieldtype": "Check",
-   "label": "Swelling \u2013 neck/oral cavity"
+   "label": "Swelling – neck/oral cavity"
   },
   {
    "default": "0",
@@ -698,7 +698,7 @@
    "hidden": 1,
    "label": "Symptoms (old single choice)",
    "length": 80,
-   "options": "Ulcer in the mouth\nSwelling \u2013 neck/oral cavity\nDifficulty in swallowing\nChange in voice\nSharp teeth/ denture if yes (a open field to enter details)\nOthers",
+   "options": "Ulcer in the mouth\nSwelling – neck/oral cavity\nDifficulty in swallowing\nChange in voice\nSharp teeth/ denture if yes (a open field to enter details)\nOthers",
    "read_only": 1
   },
   {
@@ -1148,7 +1148,7 @@
   {
    "fieldname": "breast_screening_section",
    "fieldtype": "Section Break",
-   "label": "Breast Screening \u2013 Questionnaire"
+   "label": "Breast Screening – Questionnaire"
   },
   {
    "description": "\"Not now\" keeps the breast screening pending until Yes or No is marked.",
@@ -1257,7 +1257,7 @@
   {
    "fieldname": "cervical_screening_section",
    "fieldtype": "Section Break",
-   "label": "Cervical Screening \u2013 Questionnaire"
+   "label": "Cervical Screening – Questionnaire"
   },
   {
    "fieldname": "cervical_screening",
@@ -1532,7 +1532,7 @@
    "link_fieldname": "main_screening_form"
   }
  ],
- "modified": "2026-12-23 10:49:21.083006",
+ "modified": "2026-12-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Cancer",
  "name": "Main Screening Form",
@@ -1558,9 +1558,32 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Cancer Worker",
+   "role": "Cancer Social Worker",
    "share": 1,
    "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Cancer Care Team",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "Cancer Program Coordinator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
   },
   {
    "create": 1,

@@ -329,7 +329,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Worked out automatically: women aged 30\u201365 and tobacco users of any age, unless a known cancer patient.",
+   "description": "Worked out automatically: women aged 30–65 and tobacco users of any age, unless a known cancer patient.",
    "fieldname": "cancer_screening_eligible",
    "fieldtype": "Select",
    "label": "Eligible for Cancer Screening",
@@ -441,7 +441,7 @@
    "link_fieldname": "fmid"
   }
  ],
- "modified": "2026-12-23 10:48:27.571023",
+ "modified": "2026-12-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Family members",
@@ -545,9 +545,32 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Cancer Worker",
+   "role": "Cancer Social Worker",
    "share": 1,
    "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Cancer Care Team",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "Cancer Program Coordinator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
   }
  ],
  "row_format": "Dynamic",

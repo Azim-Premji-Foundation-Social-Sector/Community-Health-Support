@@ -9,6 +9,8 @@ import json
 import frappe
 from frappe import _
 
+from chw.programmes import CANCER_ROLES
+
 def _my_clinic_names(txt=""):
 	"""Active clinics the user can read (User Permissions, when set, narrow
 	it to theirs)."""
@@ -101,10 +103,10 @@ def check_household_clinic(doc, method=None):
 	clinic, and its village must be one the clinic covers."""
 	clinic = doc.get("outreach_clinic")
 	if not clinic:
-		# Required for Cancer Workers while the outreach is in use (the forms
+		# Required for Cancer staff while the outreach is in use (the forms
 		# show the * through mandatory_depends_on, which the server doesn't
 		# evaluate) - other programmes' workers aren't asked for a clinic.
-		if outreach_in_use() and "Cancer Worker" in frappe.get_roles():
+		if outreach_in_use() and set(CANCER_ROLES) & set(frappe.get_roles()):
 			frappe.throw(
 				_("Choose the Outreach Clinic ID - every Cancer household is registered under a clinic."),
 				frappe.MandatoryError,

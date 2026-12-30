@@ -168,6 +168,12 @@
         Inside a card: two independent columns (CSS multi-column, not a
         grid) so fields of different heights never push the columns out of
         line; spacing is each field's own bottom margin. -->
+        <!-- A form named by the user (autoname "prompt" / "Set by user": most
+        masters, e.g. State List) has no field to type the name into - ask for it first. -->
+        <section v-if="askName" :class="[ui.FORM_SECTION, 'p-4 sm:p-5']" data-fieldname="__newname">
+          <DynamicField :field="nameField" :doctype="doctype" :doc="values" v-model="newName" />
+        </section>
+
         <section v-for="sec in formSections" :key="sec.key" :data-sec-key="sec.key" :class="ui.FORM_SECTION">
           <button
             v-if="sec.label && sec.collapsible"
@@ -521,6 +527,20 @@ const isDirty = computed(() => {
 })
 // A new entry isn't saved at all yet, like Desk shows it.
 const showNotSaved = computed(() => isNew || isDirty.value)
+
+// Named by the user: the name is typed on the form and sent as __newname.
+const newName = ref('')
+const askName = computed(() => {
+  const meta = metaResource.data
+  if (!isNew || !meta) return false
+  return (meta.autoname || '').toLowerCase() === 'prompt' || meta.naming_rule === 'Set by user'
+})
+const nameField = computed(() => ({
+  fieldname: '__newname',
+  fieldtype: 'Data',
+  label: t('{0} Name', [t(formLabel.value)]),
+  reqd: 1,
+}))
 
 // Leaving with unsaved edits asks first - in the app (back, sidebar,
 // breadcrumb) and when closing / reloading the tab.
@@ -1162,6 +1182,7 @@ async function save() {
   let savedName = null
   try {
     const missing = await missingMandatory()
+    if (askName.value && !newName.value.trim()) missing.unshift({ fieldname: '__newname', label: nameField.value.label })
     if (missing.length) {
       const text = t('Mandatory fields required: {0}', [missing.map((m) => m.label).join(', ')])
       saveError.value = new Error(text)
@@ -1176,6 +1197,7 @@ async function save() {
       // created." was shown. call() throws with the server's own message.
       const doc = { ...values, doctype }
       if (!doc.name || String(doc.name).startsWith('new-')) delete doc.name
+      if (askName.value) doc.__newname = newName.value.trim()
       const created = await call('frappe.client.insert', { doc })
       if (!created?.name) throw new Error(t('The record could not be created.'))
       savedName = created.name

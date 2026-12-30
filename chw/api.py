@@ -357,7 +357,7 @@ def get_app_modules():
             if item.doctype_name
             and not is_doctype_disabled(item.doctype_name)
             and item.doctype_name not in hidden
-            # A programme-only user (Cancer Worker, ...) sees just the forms
+            # A programme-only user (Cancer Social Worker, ...) sees just the forms
             # they can open, as Desk does - not the other programmes'.
             and frappe.has_permission(item.doctype_name, 'read')
         ]

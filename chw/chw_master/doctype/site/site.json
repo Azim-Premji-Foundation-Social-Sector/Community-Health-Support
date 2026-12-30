@@ -18,7 +18,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-26 16:00:00.000000",
+ "modified": "2026-12-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "CHW Master",
  "name": "Site",
@@ -50,11 +50,28 @@
    "write": 1
   },
   {
-   "create": 1,
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Cancer Worker"
+   "role": "Cancer Social Worker"
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Cancer Care Team"
+  },
+  {
+   "role": "Cancer Program Coordinator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
   },
   {
    "print": 1,

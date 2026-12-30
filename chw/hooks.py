@@ -52,8 +52,8 @@ fixtures = [
 	# was) has no sidebar entry and no route on a new site, so its forms
 	# can't be opened in the Vue app at all.
 	{"dt": "App Module Setting", "filters": [["name", "in", ["CHW", "Cancer Screening", "NCD", "Mental Health"]]]},
-	# Cancer programme roles - only the roles; their permissions are given on
-	# each site by hand. "Cancer" in front of each, as the app is shared by
+	# Cancer programme roles - the roles; their permissions are in each
+	# doctype's JSON. "Cancer" in front of each, as the app is shared by
 	# several programmes.
 	{
 		"dt": "Role",
@@ -62,11 +62,9 @@ fixtures = [
 				"name",
 				"in",
 				[
-					"Cancer Program Coordinator",
-					"Cancer Outreach Clinic Coordinator",
 					"Cancer Social Worker",
-					"Cancer Doctor",
-					"Cancer Nurse",
+					"Cancer Care Team",
+					"Cancer Program Coordinator",
 				],
 			]
 		],
@@ -273,7 +271,7 @@ doc_events = {
 		"before_insert": "chw.programmes.block_disabled_programme",
 	},
 	"App Setting": {"on_update": "chw.programmes.on_app_setting_update"},
-	# Programme-only users (Cancer Worker, ...) see only their programme in Desk.
+	# Programme-only users (Cancer Social Worker, ...) see only their programme in Desk.
 	"User": {"validate": "chw.programmes.apply_user_programme_access"},
 	"Birth Registration": {
 		"after_insert": "chw.api.close_anc_followup_from_birth_registration"

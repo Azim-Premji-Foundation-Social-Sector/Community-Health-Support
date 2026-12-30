@@ -448,7 +448,7 @@
    "depends_on": "eval:doc.breast_mammogram=='Yes'",
    "fieldname": "breast_mammogram_right",
    "fieldtype": "Link",
-   "label": "Mammogram \u2013 Right Breast",
+   "label": "Mammogram – Right Breast",
    "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_mammogram=='Yes'",
    "options": "Mammogram"
   },
@@ -456,7 +456,7 @@
    "depends_on": "eval:doc.breast_mammogram=='Yes'",
    "fieldname": "breast_mammogram_left",
    "fieldtype": "Link",
-   "label": "Mammogram \u2013 Left Breast",
+   "label": "Mammogram – Left Breast",
    "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_mammogram=='Yes'",
    "options": "Mammogram"
   },
@@ -488,14 +488,14 @@
    "depends_on": "eval:doc.breast_ultrasound=='Yes'",
    "fieldname": "breast_ultrasound_right",
    "fieldtype": "Small Text",
-   "label": "Ultrasound \u2013 Right Breast",
+   "label": "Ultrasound – Right Breast",
    "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_ultrasound=='Yes'"
   },
   {
    "depends_on": "eval:doc.breast_ultrasound=='Yes'",
    "fieldname": "breast_ultrasound_left",
    "fieldtype": "Small Text",
-   "label": "Ultrasound \u2013 Left Breast",
+   "label": "Ultrasound – Left Breast",
    "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_ultrasound=='Yes'"
   },
   {
@@ -858,7 +858,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-18 14:25:33.473200",
+ "modified": "2026-12-28 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Cancer",
  "name": "Clinical Evaluation",
@@ -887,9 +887,36 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Cancer Worker",
+   "role": "Cancer Social Worker",
    "share": 1,
    "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Cancer Care Team",
+   "share": 1,
+   "write": 1,
+   "submit": 1
+  },
+  {
+   "role": "Cancer Program Coordinator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
   },
   {
    "create": 1,

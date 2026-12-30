@@ -32,6 +32,17 @@ from frappe.utils import cint
 # `number_cards`, `shortcuts`, `masters` - what the programme adds to the
 #   shared Desk workspace and sidebar (see apply_desk_navigation): its counts,
 #   its forms in flow order, and its own masters.
+# The three Cancer roles. Social Worker: the field workers. Care Team: nurse,
+# doctor, programme lead - the whole Cancer app, masters read-only. Program
+# Coordinator: everything, masters and delete included.
+CANCER_ROLES = ["Cancer Social Worker", "Cancer Care Team", "Cancer Program Coordinator"]
+
+
+def programme_roles(programme):
+	"""The roles that work in a programme: its `roles`, else its one `role`."""
+	return programme.get("roles") or [programme["role"]]
+
+
 PROGRAMMES = {
 	"mch": {
 		"module": "MCH",
@@ -131,7 +142,10 @@ PROGRAMMES = {
 	},
 	"cancer": {
 		"module": "Cancer",
-		"role": "Cancer Worker",
+		"role": "Cancer Social Worker",
+		# Everyone who works in Cancer: the field workers, the care team
+		# (nurse, doctor, programme lead) and the coordinator.
+		"roles": ["Cancer Social Worker", "Cancer Care Team", "Cancer Program Coordinator"],
 		"field": "enable_cancer",
 		"label": "Cancer Screening",
 		"home_title": "Cancer Screening",
@@ -167,7 +181,7 @@ PROGRAMMES = {
 				# required only while the form is in use, and only for Cancer
 				# Workers - on a site with other programmes too, an MCH worker
 				# registering a household isn't asked for a clinic
-				"require_for_role": [("Household profile", "outreach_clinic", "Cancer Worker")],
+				"require_for_role": [("Household profile", "outreach_clinic", CANCER_ROLES)],
 			},
 		},
 		# Cancer's parts of the shared forms show only to the people working
@@ -175,7 +189,7 @@ PROGRAMMES = {
 		# doesn't show them to MCH workers. Added to each field's own
 		# condition while Cancer is on - see apply_role_visibility.
 		"role_visible": {
-			"roles": ["Cancer Worker", "Program Coordinator", "System Manager"],
+			"roles": [*CANCER_ROLES, "Program Coordinator", "System Manager"],
 			"fields": [
 				("Household profile", "outreach_section"),
 				("Household profile", "cancer_survey_done"),
@@ -232,7 +246,8 @@ PROGRAMMES = {
 # `masters_sidebar`, shown in the CHW app as a collapsible "Masters" section
 # under Home. Only the people who set a site up see it.
 MASTERS_MODULE = "Masters"
-MASTERS_ROLES = ["System Manager", "Program Coordinator", "Cancer Program Coordinator", "Cancer Outreach Clinic Coordinator"]
+# Care Team sees the Masters menu to add Outreach Clinics; every other master is read-only for them.
+MASTERS_ROLES = ["System Manager", "Program Coordinator", "Cancer Program Coordinator", "Cancer Care Team"]
 
 # Forms that link to another form of the same programme and can't be used
 # without it (ANC Follow-up's pregnant_id -> Pregnancy Registration ...).
@@ -296,14 +311,14 @@ def my_work_programmes(settings=None):
 def my_work_enabled(user=None):
 	"""Does this user get My Work? Administrators and coordinators: while any
 	programme has it on. Everyone else: while a programme they work in has it
-	on (MCH Worker -> MCH, Cancer Worker -> Cancer, ...)."""
+	on (MCH Worker -> MCH, a Cancer role -> Cancer, ...)."""
 	on = my_work_programmes()
 	if not on:
 		return False
 	roles = set(frappe.get_roles(user))
 	if roles & {"System Manager", "Program Coordinator", "Administrator"}:
 		return True
-	return any(PROGRAMMES[key]["role"] in roles for key in on)
+	return any(roles & set(programme_roles(PROGRAMMES[key])) for key in on)
 
 
 def my_work_work_order_keys():
@@ -585,7 +600,7 @@ def sync_masters_module(on):
 # programme module also ships a sidebar whose rows are all hidden, so Desk
 # never shows a separate icon or sidebar per programme - their forms open in
 # the Common one. Desk hides any form, card or shortcut the user has no
-# permission for, so a Cancer Worker sees Household & Family plus Cancer.
+# permission for, so a Cancer Social Worker sees Household & Family plus Cancer.
 WORKSPACE = "CHW App"
 CORE_FORMS = ["Household profile", "Family members"]
 # Number card -> the shared form it counts.
@@ -720,8 +735,8 @@ ALL_PROGRAMME_ROLES = {"Administrator", "System Manager", "Program Coordinator",
 
 def apply_user_programme_access(doc, method=None):
 	"""User validate: a user whose only programme access comes from
-	programme roles (Cancer Worker, MCH Worker, ...) gets the Desk modules of
-	every other programme blocked, so ticking Cancer Worker on a user is all
+	programme roles (Cancer Social Worker, MCH Worker, ...) gets the Desk modules of
+	every other programme blocked, so ticking Cancer Social Worker on a user is all
 	it takes for them to see Household & Family plus Cancer and nothing else.
 
 	Only the five programme modules are touched; blocks on any other module
@@ -732,7 +747,7 @@ def apply_user_programme_access(doc, method=None):
 	roles = {row.role for row in doc.get("roles") or []}
 	if roles & ALL_PROGRAMME_ROLES:
 		return
-	mine = {p["module"] for p in PROGRAMMES.values() if p["role"] in roles}
+	mine = {p["module"] for p in PROGRAMMES.values() if roles & set(programme_roles(p))}
 	if not mine:
 		return
 
@@ -909,7 +924,7 @@ def apply_form_fields(settings=None):
 				# Required by role: the forms show the * for that role
 				# (mandatory_depends_on); the server checks it on save (it
 				# doesn't evaluate these conditions itself).
-				cond = f"eval:frappe.user.has_role({json.dumps(role)})"
+				cond = f"eval:frappe.user.has_role({json.dumps(role)})"  # a role or a list of roles
 				changed = _set_property(doctype, fieldname, "reqd", None, "Check")
 				changed |= _set_property(doctype, fieldname, "mandatory_depends_on", cond if active else None, "Code")
 				if changed:
